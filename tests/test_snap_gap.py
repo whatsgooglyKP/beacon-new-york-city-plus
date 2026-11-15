@@ -21,10 +21,10 @@ class SnapGapContracts(unittest.TestCase):
         b, meta2 = m.build_predictions(self.frame.sample(frac=1, random_state=7))
         pd.testing.assert_frame_equal(a, b)
         self.assertEqual(meta, meta2)
-        self.assertEqual(len(a), 490)
-        self.assertEqual(a.geoid.nunique(), 490)
+        self.assertEqual(len(a), 2327)
+        self.assertEqual(a.geoid.nunique(), 2327)
         self.assertTrue(a.geoid.str.fullmatch(r"\d{11}").all())
-        self.assertEqual(a.expected_pct.notna().sum(), 488)
+        self.assertEqual(a.expected_pct.notna().sum(), 2231)
         self.assertEqual(set(a.fold.dropna()), set(range(5)))
         self.assertTrue(a.expected_pct.dropna().between(0, 100).all())
         np.testing.assert_allclose(a.gap_pp, a.actual_pct-a.expected_pct, equal_nan=True)
@@ -60,9 +60,10 @@ class SnapGapContracts(unittest.TestCase):
         self.assertEqual(m.classify_gap(None, None, None, None)[0], "unavailable")
         # Imputed predictors do not get strong labels; zero-household tracts are excluded.
         f = self.frame.copy()
-        f.loc[0, "poverty_pct"] = np.nan
+        idx = f.index[f.snap_pct.notna()][0]
+        f.loc[idx, "poverty_pct"] = np.nan
         out, _ = m.build_predictions(f)
-        self.assertEqual(out.set_index("geoid").loc[f.loc[0,"geoid"], "label"], "uncertain")
+        self.assertEqual(out.set_index("geoid").loc[f.loc[idx, "geoid"], "label"], "uncertain")
 
     def test_snapshot_refuses_stale_model_and_duplicate_keys(self):
         import importlib.util
@@ -74,18 +75,23 @@ class SnapGapContracts(unittest.TestCase):
         self.assertTrue(hasattr(module, "load_snap_gap"), "Freshness guard is not implemented")
         with tempfile.TemporaryDirectory() as directory:
             path = Path(directory)
-            (path / "tract_clean.csv").write_text("geoid\n12095017703\n")
-            (path / "snap_gap.csv").write_text("geoid,drivers_json\n12095017703,[]\n")
+            (path / "tract_clean.csv").write_text("geoid\n36061017800\n")
+            (path / "snap_gap.csv").write_text("geoid,drivers_json\n36061017800,[]\n")
             (path / "snap_gap_metadata.json").write_text(json.dumps({"input_sha256": "stale"}))
+            import os
+            os.environ["BEACON_STRICT_DATA"] = "1"
             with self.assertRaisesRegex(ValueError, "stale"):
-                module.load_snap_gap(path, {"12095017703"})
+                module.load_snap_gap(path, {"36061017800"})
+            os.environ.pop("BEACON_STRICT_DATA", None)
+            warned = module.load_snap_gap(path, {"36061017800"})
+            self.assertTrue(warned["metadata"].get("stale_warning"))
             import hashlib
             (path / "snap_gap_metadata.json").write_text(json.dumps({"input_sha256": hashlib.sha256((path / "tract_clean.csv").read_bytes()).hexdigest()}))
-            data = module.load_snap_gap(path, {"12095017703"})
-            self.assertEqual(data["rows"][0]["geoid"], "12095017703")
-            (path / "snap_gap.csv").write_text("geoid,drivers_json\n12095017703,[]\n12095017703,[]\n")
+            data = module.load_snap_gap(path, {"36061017800"})
+            self.assertEqual(data["rows"][0]["geoid"], "36061017800")
+            (path / "snap_gap.csv").write_text("geoid,drivers_json\n36061017800,[]\n36061017800,[]\n")
             with self.assertRaisesRegex(ValueError, "keys"):
-                module.load_snap_gap(path, {"12095017703"})
+                module.load_snap_gap(path, {"36061017800"})
 
     def test_driver_contributions_reconstruct_fold_prediction(self):
         import json

@@ -1,2 +1,3 @@
 source,category,detail,blocking
-small_business_fl.pdf,human_verification,Deterministic PDF extraction completed; numeric rows still require visual review before operational use,False
+numeric_fields,unparsed_values,15 cells null; inspect cell_quality_flags.csv,False
+small_business_ny.pdf,human_verification,Deterministic PDF extraction completed; numeric rows still require visual review before operational use,False

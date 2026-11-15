@@ -22,9 +22,15 @@
   "items": [
     {
       "blocking": false,
+      "category": "unparsed_values",
+      "detail": "15 cells null; inspect cell_quality_flags.csv",
+      "source": "numeric_fields"
+    },
+    {
+      "blocking": false,
       "category": "human_verification",
       "detail": "Deterministic PDF extraction completed; numeric rows still require visual review before operational use",
-      "source": "small_business_fl.pdf"
+      "source": "small_business_ny.pdf"
     }
   ]
 }

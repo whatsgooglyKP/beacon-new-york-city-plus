@@ -1,4 +1,4 @@
-# Beacon Central Florida cleaner
+# Beacon New York City cleaner
 
 Source snapshots and documentation prepared 11/2026. No network access, API keys or LLM calls are needed to run the cleaner.
 
@@ -23,11 +23,11 @@ Automatic: detect UTF-8/BOM or Windows-1252; remove descriptive Census headers a
 
 Review report: `output/review_report.json` and `.csv` list unexpected files, archive members, new columns and likely renamed/missing columns. New fields are quarantined, not guessed into semantic aliases. Missing/renamed required columns, changed metadata semantics, conflicting tract duplicates, invalid geography, missing/changed geometry snapshots, source/geometry coverage mismatch or processing errors **block publication** (exit 2). Existing accepted data are retained; only the review report is updated. An unknown extra file or column is nonblocking when the original accepted schema remains intact; it is explicitly reported and excluded. To accept a genuinely changed schema, review its meaning/units and deliberately update config schemas/metadata fingerprints—never auto-approve the suggestions.
 
-Source PDF numbers still need visual review before operational use. Low-confidence geographic labels require local correction; high MOEs and mixed vintages are visible. “No reliable transportation” is not invented for Central Florida. Retailers remain separate address points; there is no inferred per-tract retailer density. LILA here measures SNAP-store access, not supermarket-only access. Output flags mean areas to investigate, not confirmed unmet pantry demand.
+Source PDF numbers still need visual review before operational use. Low-confidence geographic labels require local correction; high MOEs and mixed vintages are visible. “No reliable transportation” is not invented for New York City. Retailers remain separate address points; there is no inferred per-tract retailer density. LILA here measures SNAP-store access, not supermarket-only access. Output flags mean areas to investigate, not confirmed unmet pantry demand.
 
 ## Outputs and tests
 
-`tract_clean.*` is the organizer-facing 490-tract view. `tract_all_sources.*` retains source fields. `data_quality.csv`, cell flags, source/column inventories, neighborhood overlap tables, `top_need_candidates.csv`, and input hashes make each result inspectable. `run_info.json` records runtime and config hash. `summary.json` contains screening counts. See `FINDINGS.md` for interpretation and the proposed demo.
+`tract_clean.*` is the organizer-facing 2,327-tract view. `tract_all_sources.*` retains source fields. `data_quality.csv`, cell flags, source/column inventories, neighborhood overlap tables, `top_need_candidates.csv`, and input hashes make each result inspectable. `run_info.json` records runtime and config hash. `summary.json` contains screening counts. See `FINDINGS.md` for interpretation and the proposed demo.
 
 ```bash
 .venv/bin/python -m unittest discover -s tests -v

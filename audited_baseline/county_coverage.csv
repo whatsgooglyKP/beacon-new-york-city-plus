@@ -1,11 +1,11 @@
-source,Lake,Orange,Osceola,Seminole
-population,75,267,59,89
-poverty,75,267,59,89
-snap,75,267,59,89
-income,75,267,59,89
-labor,75,267,59,89
-usda_general,75,267,59,89
-usda_sd,75,267,59,89
-usda_dd,75,267,59,89
-mortgage,75,264,59,89
-small_business_fl,75,266,59,89
+source,Bronx,Kings,New York,Queens,Richmond
+population,361,805,310,725,126
+poverty,361,805,310,725,126
+snap,361,805,310,725,126
+income,361,805,310,725,126
+labor,361,805,310,725,126
+usda_general,361,804,310,724,125
+usda_sd,361,804,310,724,125
+usda_dd,361,804,310,724,125
+mortgage,325,758,284,678,118
+small_business_ny,349,790,307,705,123

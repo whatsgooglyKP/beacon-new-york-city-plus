@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Regenerate the Beacon Central Florida demo data, with human-review gates.
+"""Regenerate the Beacon New York City demo data, with human-review gates.
 
 Run: python clean.py --config pipeline_config.json
 Inputs are immutable snapshots in raw/ and geography/. No output/ or extracted/
@@ -329,8 +329,9 @@ def finish_outputs(root, output, config):
             root / "extracted/grocery/SRAM General Tract Characteristics Data.csv"
         ).read_bytes()
     )
-    data[data.State.eq("Florida")].groupby("County24").size().rename("tracts").to_csv(
-        output / "usda_florida_county_coverage.csv"
+    state_name = config["scope"]["state_name"]
+    data[data.State.eq(state_name)].groupby("County24").size().rename("tracts").to_csv(
+        output / "usda_ny_county_coverage.csv"
     )
     manifest = [
         dict(
@@ -368,7 +369,8 @@ def finish_outputs(root, output, config):
         )
     pd.DataFrame(fields).to_csv(output / "curated_field_dictionary.csv", index=False)
     assert not c.geoid.duplicated().any()
-    assert c.geoid.str.fullmatch(r"12\d{9}").all()
+    state_fips = config["scope"]["state_fips"]
+    assert c.geoid.str.fullmatch(state_fips + r"\d{9}").all()
     assert c.poverty_pct.dropna().between(0, 100).all()
     assert c.snap_pct.dropna().between(0, 100).all()
     assert len(c) == len(pd.read_csv(output / "tract_neighborhoods.csv"))
@@ -428,7 +430,7 @@ def run(config_path, input_path=None, output_path=None):
                 )
             add_review(
                 config,
-                "small_business_fl.pdf",
+                "small_business_ny.pdf",
                 "human_verification",
                 "Deterministic PDF extraction completed; numeric rows still require visual review before operational use",
             )

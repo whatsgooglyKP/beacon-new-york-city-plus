@@ -5,7 +5,7 @@ Predicts expected SNAP participation among all households, not eligibility, food
 The label **likely under-enrolled** is only a model-relative outreach hypothesis. Eligibility and the eligible-but-not-enrolled population are unobserved. Never claim this model identifies eligible residents, predicts future demand, proves under-enrollment or dispatches resources. It predicts a contemporaneous tract aggregate, not individuals or future outcomes.
 
 ## Data and features
-Input: `output/tract_clean.csv`; SHA-256 `cda498d3d20de1a30c822ada1c501cf3118c0d5e7e016c2fa75f1fb24f54fac3`. Four counties: Lake, Orange, Osceola, Seminole. 490 tracts; 488 modeled; 2 excluded (missing SNAP rate / non-household tracts). Target: ACS percent of **all households** receiving SNAP, not a participation rate among eligible households. ACS 01/2020–12/2024 five-year estimates. SRAM uses 04/2020 population and 06/2025 SNAP-store data, release 07/2026; not FARA supermarket access.
+Input: `output/tract_clean.csv`; SHA-256 `c6a6f2ed1965ebdc1df722d04dfcb381e013520558549dafdc80b7ffbea889fe`. New York City five boroughs: Bronx, Brooklyn, Manhattan, Queens, Staten Island. 2327 tracts; 2231 modeled; 96 excluded (missing SNAP rate / non-household tracts). Target: ACS percent of **all households** receiving SNAP, not a participation rate among eligible households. ACS 01/2020–12/2024 five-year estimates. SRAM uses 04/2020 population and 06/2025 SNAP-store data, release 07/2026; not FARA supermarket access.
 
 Allowlisted predictors: poverty_pct, log_median_household_income, unemployment_pct, low_access_population_sd_pct_2020, urban, lila_sd_half_10. Income is natural-log transformed; nonpositive/topcoded-unavailable income is missing, not fabricated. No SNAP count, rate, MOE, confidence, SNAP-derived completeness/ranking, GEOID, neighborhood, county, or local review enters prediction. SNAP MOE is used **only after prediction** for the labeling rule.
 
@@ -14,14 +14,14 @@ Run `.venv/bin/python snap_gap_model.py` after `.venv/bin/python clean.py --conf
 
 | Metric | Ridge OOF | Naive mean OOF |
 |---|---:|---:|
-| MAE (percentage points) | 5.5826 | 8.2076 |
-| R² (pooled OOF) | 0.5033 | -0.0051 |
+| MAE (percentage points) | 6.9045 | 12.8919 |
+| R² (pooled OOF) | 0.6794 | -0.0000 |
 
 Metrics are against noisy ACS estimates, not ground truth. Equal tract weighting, not household weighting. Predictions clipped to 0–100; contribution sums reconstruct the raw prediction before clipping. Coefficient contributions (standardized feature × fold coefficient) are relative to the training-fold mean, are not causal, and can be unstable with correlated predictors. Top three absolute contributions shown; all stored for audit.
 
 ## Conservative flag rule
 expected-actual > SNAP 90% MOE + max(5pp, inner-training-OOF MAE); MOE<10pp; MOE/(1.645*actual)<=0.30; actual>0; all predictors present; model beats baseline overall.
-Gap = **actual minus expected**, in pp (negative = below expected). Strong labels disabled if model fails to improve MAE over baseline or R² <=0. Missing predictors force uncertain, even when imputed. Missing targets/non-household tracts are unavailable. All other cases are uncertain; this does **not** establish adequate enrollment. Labels: {"likely under-enrolled": 4, "unavailable": 2, "uncertain": 484}.
+Gap = **actual minus expected**, in pp (negative = below expected). Strong labels disabled if model fails to improve MAE over baseline or R² <=0. Missing predictors force uncertain, even when imputed. Missing targets/non-household tracts are unavailable. All other cases are uncertain; this does **not** establish adequate enrollment. Labels: {"likely under-enrolled": 15, "unavailable": 96, "uncertain": 2216}.
 
 The SNAP MOE gate follows the existing conservative CV heuristic. MOE is a 90% ACS margin, not a calibrated probability of under-enrollment. Adding model MAE to MOE is a screening allowance, NOT a combined confidence interval or hypothesis test. No calibrated probability, multiple-comparison control, spatial CV, external/temporal validation, eligibility labels or actual sample sizes exist. Predictor uncertainty (including poverty/income MOEs) is **not** propagated. Nearby tracts may be correlated, making random-fold performance optimistic. Demographic composition and eligibility rules are unmodeled; aggregate associations can obscure inequities. Do not reduce food allocation based on this output. Validate with organizers, eligible-household denominators and current outreach outcomes before operational use.
 

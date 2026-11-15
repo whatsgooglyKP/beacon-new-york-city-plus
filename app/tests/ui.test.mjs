@@ -86,12 +86,12 @@ test("real built app supports approval, notes, assignment, disagreement and brie
     node.dispatchEvent(new w.Event("input", { bubbles: true }));
   };
   await until(() => button("Approve to verify"));
-  assert.ok(w.document.body.textContent.includes("43.7"));
-  assert.equal(w.document.querySelectorAll(".tract-row").length, 68);
+  assert.ok(w.document.body.textContent.includes("29.9"));
+  assert.equal(w.document.querySelectorAll(".tract-row").length, 0);
   const gapCard = w.document.querySelector(".snap-gap-card");
   assert.ok(gapCard, "SNAP gap section is visible on the evidence card");
   assert.match(gapCard.textContent, /SNAP sign-ups/);
-  assert.match(gapCard.textContent, /21.5%/);
+  assert.match(gapCard.textContent, /13.3%/);
   assert.match(gapCard.textContent, /held-out/);
   assert.match(gapCard.textContent, /not eligibility/);
   assert.equal(gapCard.querySelectorAll("li").length, 3);
@@ -105,7 +105,7 @@ test("real built app supports approval, notes, assignment, disagreement and brie
   simpleCard.querySelector(".snap-gap-technical").remove();
   assert.match(
     simpleCard.textContent,
-    /About 22 in 100 households here get SNAP/,
+    /About 13 in 100 households here get SNAP/,
   );
   assert.match(simpleCard.textContent, /Fewer sign-ups than expected/);
   assert.doesNotMatch(
@@ -166,7 +166,7 @@ test("real built app supports approval, notes, assignment, disagreement and brie
   click("Create decision brief");
   await until(() => w.document.querySelector("iframe"));
   const html = w.document.querySelector("iframe").srcdoc;
-  assert.ok(html.includes("43.7%"));
+  assert.ok(html.includes("29.9%"));
   assert.ok(html.includes("DISAGREEMENT"));
   assert.ok(html.includes("DEMO INPUT"));
   assert.ok(html.includes("Volunteer 1"));

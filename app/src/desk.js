@@ -7,7 +7,7 @@ import {
   escapeHTML,
   month,
 } from "./domain.js";
-export const FOOD_FINDER = "https://feedhopenow.org/find-help/food-finder/";
+export const FOOD_FINDER = "https://www.foodbanknyc.org/find-food/";
 export const DATA_SOURCE =
   "https://drive.google.com/drive/folders/1zuwSZjkK3gcvEzNFPJ8THFRw9ulCgA-p";
 const dataSources = [
@@ -18,7 +18,7 @@ const dataSources = [
   },
 ];
 const limitations =
-  "Screening is not proof of unmet food need. ACS 01/2020–12/2024; actual tract sample size is not supplied. SRAM released 07/2026 uses SNAP-authorized stores, not supermarket-only access. No current pantry coverage, hours, capacity or Central Florida adult reliable-transportation rate is supplied. Tracts are not neighborhoods.";
+  "Screening is not proof of unmet food need. ACS 01/2020–12/2024; actual tract sample size is not supplied. SRAM released 07/2026 uses SNAP-authorized stores, not supermarket-only access. No current pantry coverage, hours, capacity or New York City adult reliable-transportation rate is supplied. Tracts are not neighborhoods.";
 export function answerDesk(
   question,
   { tracts, selected, distance = "sd", conservative = false },
@@ -44,7 +44,7 @@ export function answerDesk(
         );
     if (matches.length === 0)
       return result(
-        "That tract was not found in the four-county dataset. Use an 11-digit GEOID from the map; do not assume missing geography has no need.",
+        "That tract was not found in the five-borough dataset. Use an 11-digit GEOID from the map; do not assume missing geography has no need.",
       );
     if (matches.length > 1)
       return result(
@@ -55,11 +55,11 @@ export function answerDesk(
   }
   if (/resource|pantr|near me|food help|food bank/.test(q))
     return result(
-      `For ${displayName(target)}, we have not imported or verified current pantry locations, hours or capacity. Open Second Harvest's official Food Finder, search your ZIP Code and call ahead. This is a referral, not a nearest-open-pantry match. A food-bank warehouse is not a pantry pickup site; use the partner locator. No precise location or GPS is collected.`,
+      `For ${displayName(target)}, we have not imported or verified current pantry locations, hours or capacity. Open Food Bank For New York City's Find Food locator, search your ZIP Code and call ahead. This is a referral, not a nearest-open-pantry match. A food-bank warehouse is not a pantry pickup site; use the partner locator. No precise location or GPS is collected.`,
       [],
       [
         {
-          label: "Second Harvest Food Finder — official resource locator",
+          label: "Food Bank For New York City — Find Food",
           url: FOOD_FINDER,
         },
         {
@@ -71,7 +71,7 @@ export function answerDesk(
     );
   if (/missing|do not know|don't know|limitation|unavailable/.test(q))
     return result(
-      `For tract ${target.geoid}, missing information includes current pantry locations, hours and capacity; existing service coverage and unmet demand; affordability and food quality; site suitability; the Central Florida adult reliable-transportation rate; and actual ACS sample size. Missing does not mean zero. Poverty and access indicators describe different vintages, not today's service availability.`,
+      `For tract ${target.geoid}, missing information includes current pantry locations, hours and capacity; existing service coverage and unmet demand; affordability and food quality; site suitability; the New York City adult reliable-transportation rate; and actual ACS sample size. Missing does not mean zero. Poverty and access indicators describe different vintages, not today's service availability.`,
     );
   if (/which|list|show/.test(q) && /flag|candidate|shortlist/.test(q)) {
     const places = [
@@ -200,18 +200,18 @@ export function communityFlyer(tract, fields = {}) {
     "DRAFT — organizer review required before sharing",
     `Food help for the ${displayName(tract)} area`,
     "Looking for food assistance? You are not alone. Use the official locator to find food-help partners and call ahead to confirm hours, requirements and availability.",
-    `Second Harvest Food Finder: ${FOOD_FINDER}`,
+    `Food Bank For New York City Find Food: ${FOOD_FINDER}`,
     "Search your ZIP Code. Food is not distributed directly to individuals from the food bank’s facilities; use the partner locator. This guide does not announce a new distribution event.",
     "Potential local information — organizer-entered, not verified by this app:",
     `Pantry / program: ${pantry}`,
     `Date / time: ${time}`,
     `Location: ${address}`,
     "Do not travel based on unfilled or unverified details. Call the listed pantry before visiting.",
-    "For help outside regular hours, dial 2-1-1 as directed by Second Harvest. For other regions: https://www.feedingamerica.org/find-your-local-foodbank",
-    `Resource guide prepared ${month(Date.now())} ET. Source: Second Harvest Food Finder. Hours, availability and eligibility must be confirmed locally. No service coverage or eligibility is inferred.`,
+    "For help outside regular hours, dial 311 in New York City. For other regions: https://www.feedingamerica.org/find-your-local-foodbank",
+    `Resource guide prepared ${month(Date.now())} ET. Source: Food Bank For New York City Find Food. Hours, availability and eligibility must be confirmed locally. No service coverage or eligibility is inferred.`,
   ];
   const e = escapeHTML;
   const text = paragraphs.join("\n\n");
-  const html = `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Beacon · Community food-help draft</title><style>@page{size:A4;margin:16mm}*{box-sizing:border-box}body{font-family:Avenir,'Segoe UI',sans-serif;color:#1e343f;line-height:1.6;max-width:730px;margin:20px auto;padding:20px}h1{font-size:30px;line-height:1.2}.draft{background:#fff1df;border-left:4px solid #f79122;padding:12px;font-weight:700}.details{padding:15px;background:#f1f5f8;border-radius:8px}a{color:#385981;overflow-wrap:anywhere}.footer{font-size:11px;border-top:1px solid #d3dfe6;padding-top:12px}button{padding:10px 16px;background:#1e343f;color:white;border:0;border-radius:6px}@media print{body{margin:0;padding:0;max-width:none}button{display:none}}</style></head><body><button onclick="window.print()">Print / save as PDF</button><p class="draft">${e(paragraphs[0])}</p><p>BEACON · COMMUNITY RESOURCE GUIDE</p><h1>${e(paragraphs[1])}</h1><p>${e(paragraphs[2])}</p><p><strong><a href="${FOOD_FINDER}">Second Harvest Food Finder ↗</a></strong><br>${FOOD_FINDER}</p><p>${e(paragraphs[4])}</p><section class="details"><strong>${e(paragraphs[5])}</strong><p>${e(paragraphs[6])}</p><p>${e(paragraphs[7])}</p><p>${e(paragraphs[8])}</p></section><p>${e(paragraphs[9])}</p><p>${e(paragraphs[10])}</p><p class="footer">${e(paragraphs[11])}</p></body></html>`;
+  const html = `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Beacon · Community food-help draft</title><style>@page{size:A4;margin:16mm}*{box-sizing:border-box}body{font-family:Avenir,'Segoe UI',sans-serif;color:#1e343f;line-height:1.6;max-width:730px;margin:20px auto;padding:20px}h1{font-size:30px;line-height:1.2}.draft{background:#fff1df;border-left:4px solid #f79122;padding:12px;font-weight:700}.details{padding:15px;background:#f1f5f8;border-radius:8px}a{color:#385981;overflow-wrap:anywhere}.footer{font-size:11px;border-top:1px solid #d3dfe6;padding-top:12px}button{padding:10px 16px;background:#1e343f;color:white;border:0;border-radius:6px}@media print{body{margin:0;padding:0;max-width:none}button{display:none}}</style></head><body><button onclick="window.print()">Print / save as PDF</button><p class="draft">${e(paragraphs[0])}</p><p>BEACON · COMMUNITY RESOURCE GUIDE</p><h1>${e(paragraphs[1])}</h1><p>${e(paragraphs[2])}</p><p><strong><a href="${FOOD_FINDER}">Food Bank For New York City Find Food ↗</a></strong><br>${FOOD_FINDER}</p><p>${e(paragraphs[4])}</p><section class="details"><strong>${e(paragraphs[5])}</strong><p>${e(paragraphs[6])}</p><p>${e(paragraphs[7])}</p><p>${e(paragraphs[8])}</p></section><p>${e(paragraphs[9])}</p><p>${e(paragraphs[10])}</p><p class="footer">${e(paragraphs[11])}</p></body></html>`;
   return { text, html };
 }

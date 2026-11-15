@@ -9,25 +9,34 @@ if (exists) {
   const { tracts } = JSON.parse(
     fs.readFileSync(new URL("../public/data/tracts.json", import.meta.url)),
   );
-  test("real baseline has 490 tracts and 68 default candidates", () => {
-    assert.equal(tracts.length, 490);
-    assert.equal(m.candidates(tracts, "sd", false).length, 68);
+  test("real baseline has 2327 tracts and 0 default SD LILA candidates after quality filters", () => {
+    assert.equal(tracts.length, 2327);
+    // NYC is dense: the two high-poverty SD LILA tracts fail completeness / group-quarters filters.
+    assert.equal(m.candidates(tracts, "sd", false).length, 0);
   });
-  test("conservative mode uses poverty lower90 and retains 7 SD candidates", () =>
-    assert.equal(m.candidates(tracts, "sd", true).length, 7));
-  test("distance selection uses actual corresponding LILA fields", () => {
+  test("conservative mode uses poverty lower90 and retains 0 SD candidates", () =>
+    assert.equal(m.candidates(tracts, "sd", true).length, 0));
+  test("distance selection uses actual corresponding LILA fields and quality filters", () => {
     const expected = tracts.filter(
-      (x) => x.lila_dd_half_10 === 1 && x.poverty_pct >= 17.025,
+      (t) =>
+        t.lila_dd_half_10 === 1 &&
+        t.poverty_pct != null &&
+        t.poverty_pct >= m.Q75 &&
+        t.core_completeness === 1 &&
+        !t.small_denominator_proxy &&
+        t.group_quarters_flag !== 1,
     );
     assert.equal(m.candidates(tracts, "dd", false).length, expected.length);
+    assert.equal(expected.length, 4);
   });
-  test("Apopka evidence is exact and sample size is not invented", () => {
-    const t = tracts.find((x) => x.geoid === "12095017703");
-    assert.equal(t.poverty_pct, 43.7);
-    assert.equal(t.poverty_moe_pp, 11.4);
+  test("East Harlem evidence is exact and sample size is not invented", () => {
+    const t = tracts.find((x) => x.geoid === "36061017800");
+    assert.equal(t.poverty_pct, 29.9);
+    assert.equal(t.poverty_moe_pp, 11.1);
     assert.equal(t.actual_sample_size, "Not provided");
-    assert.equal(t.lila_sd_half_10, 1);
-    assert.equal(t.lila_dd_half_10, 1);
+    assert.equal(t.lila_sd_half_10, 0);
+    assert.equal(t.lila_dd_half_10, 0);
+    assert.equal(t.official_neighborhood, "East Harlem (North)");
   });
   test("two reviewers disagree without last-write-wins resolution", () => {
     const events = [
@@ -60,7 +69,7 @@ if (exists) {
     assert.equal(events.length, 2);
   });
   test("sample briefs are explicitly not operational decisions", () => {
-    const t = tracts.find((x) => x.geoid === "12095017703");
+    const t = tracts.find((x) => x.geoid === "36061017800");
     assert.ok(
       m
         .briefHTML(t, { events: [], order: [] }, "sd", false, { demo: true })
@@ -68,14 +77,15 @@ if (exists) {
     );
   });
   test("manual rank is separate from scientific evidence score", () => {
-    const rows = m.candidates(tracts, "sd", false);
-    const id = rows[3].geoid;
+    const rows = m.candidates(tracts, "dd", false);
+    assert.ok(rows.length >= 2);
+    const id = rows[1].geoid;
     const sorted = m.orderCandidates(rows, [id]);
     assert.equal(sorted[0].geoid, id);
-    assert.equal(sorted[0].poverty_pct, rows[3].poverty_pct);
+    assert.equal(sorted[0].poverty_pct, rows[1].poverty_pct);
   });
   test("brief escapes notes, retains sources, and labels observations as unverified", () => {
-    const t = tracts.find((x) => x.geoid === "12095017703");
+    const t = tracts.find((x) => x.geoid === "36061017800");
     const events = [
       {
         id: "n",
@@ -87,8 +97,8 @@ if (exists) {
       },
     ];
     const html = m.briefHTML(t, { events, order: [] }, "sd", false);
-    assert.ok(html.includes("43.7%"));
-    assert.ok(html.includes("11.4"));
+    assert.ok(html.includes("29.9%"));
+    assert.ok(html.includes("11.1"));
     assert.ok(html.includes("&lt;script&gt;"));
     assert.ok(!html.includes("<script>alert"));
     assert.ok(html.includes("Unverified"));

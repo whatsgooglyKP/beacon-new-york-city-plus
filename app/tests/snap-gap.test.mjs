@@ -16,12 +16,12 @@ if (exists) {
   const { rows, metadata } = JSON.parse(
     fs.readFileSync(new URL("public/data/snap_gap.json", root)),
   );
-  test("separate snapshot joins 490 string GEOIDs; Apopka uses real held-out estimates", () => {
-    assert.equal(rows.length, 490);
-    assert.equal(new Set(rows.map((r) => r.geoid)).size, 490);
-    const g = rows.find((r) => r.geoid === "12095017703");
+  test("separate snapshot joins 2327 string GEOIDs; East Harlem uses real held-out estimates", () => {
+    assert.equal(rows.length, 2327);
+    assert.equal(new Set(rows.map((r) => r.geoid)).size, 2327);
+    const g = rows.find((r) => r.geoid === "36061017800");
     const v = snapGapView(g);
-    assert.equal(g.actual_pct, 21.5);
+    assert.equal(g.actual_pct, 13.3);
     assert.ok(Math.abs(g.gap_pp - (g.actual_pct - g.expected_pct)) < 1e-8);
     assert.equal(v.drivers.length, 3);
     assert.match(v.caveat, /not eligibility/);
@@ -34,33 +34,33 @@ if (exists) {
     );
   });
   test("decision brief includes SNAP section, caveat, drivers and escaped values", () => {
-    const t = tracts.find((t) => t.geoid === "12095017703");
+    const t = tracts.find((t) => t.geoid === "36061017800");
     const gap = structuredClone(rows.find((r) => r.geoid === t.geoid));
     gap.reason = "<script>unsafe</script>";
     const html = briefHTML({ ...t, snap_gap: gap });
     assert.match(html, /SNAP sign-ups/);
     assert.match(html, /Expected/);
     assert.match(html, /Actual/);
-    assert.match(html, /21.5%/);
+    assert.match(html, /13.3%/);
     assert.match(html, /not eligibility/);
     assert.match(html, /held-out/);
     assert.ok(html.includes("&lt;script&gt;"));
     assert.ok(!html.includes("<script>unsafe"));
   });
-  test("Apopka default uses plain counts, purpose, one reason and a caution", () => {
-    const g = rows.find((r) => r.geoid === "12095017703");
+  test("East Harlem default uses plain counts, purpose, one reason and a caution", () => {
+    const g = rows.find((r) => r.geoid === "36061017800");
     const t = tracts.find((t) => t.geoid === g.geoid);
     const v = snapGapView(g, t);
     assert.equal(v.badge, "Fewer sign-ups than expected");
     assert.equal(
       v.sentence,
-      "About 22 in 100 households here get SNAP. Similar neighborhoods usually have about 36 in 100.",
+      "About 13 in 100 households here get SNAP. Similar neighborhoods usually have about 33 in 100.",
     );
     assert.equal(
       v.why,
       "Some eligible families may not be signed up. A SNAP sign-up event here could help.",
     );
-    assert.equal(v.mainReason, "High poverty for this area");
+    assert.equal(v.mainReason, "Lower household incomes in this area");
     assert.equal(
       v.caution,
       "This is an estimate to check with local partners, not proof.",
@@ -86,21 +86,21 @@ if (exists) {
     }
   });
   test("University-area caution remains plain and does not claim students qualify", () => {
-    const g = rows.find((r) => r.geoid === "12095016510");
+    const g = rows.find((r) => r.geoid === "36005005300");
     const t = tracts.find((t) => t.geoid === g.geoid);
     const v = snapGapView(g, t);
     assert.match(v.areaCaution, /student benefit rules/i);
     assert.match(v.areaCaution, /Check who qualifies/);
     assert.equal(
       snapGapView(
-        rows.find((r) => r.geoid === "12095017703"),
-        tracts.find((t) => t.geoid === "12095017703"),
+        rows.find((r) => r.geoid === "36061017800"),
+        tracts.find((t) => t.geoid === "36061017800"),
       ).areaCaution,
       "",
     );
   });
   test("brief hides all technical detail inside a closed How we got this section", () => {
-    const g = rows.find((r) => r.geoid === "12095017703");
+    const g = rows.find((r) => r.geoid === "36061017800");
     const t = tracts.find((t) => t.geoid === g.geoid);
     const html = snapGapBriefHTML(g, t);
     const document = new JSDOM(html).window.document;
@@ -112,10 +112,10 @@ if (exists) {
       "How we got this",
     );
     for (const pattern of [
-      /21.5%/,
-      /35.5%/,
-      /7.5/,
-      /-14.0/,
+      /13.3%/,
+      /32.9%/,
+      /6.1/,
+      /-19.6/,
       /ridge/,
       /Five-fold/,
       /MOE/,
@@ -127,7 +127,7 @@ if (exists) {
     ])
       assert.match(details.textContent, pattern);
     document.querySelector(".snap-gap-technical").remove();
-    assert.match(document.body.textContent, /About 22 in 100/);
+    assert.match(document.body.textContent, /About 13 in 100/);
     assert.doesNotMatch(
       document.body.textContent,
       /\b(pp|MOE|CV|ridge|held-out|fold|association)\b/i,
@@ -135,7 +135,7 @@ if (exists) {
   });
   test("resident flyer never contains SNAP predictions or internal gap section", () => {
     const t = {
-      ...tracts.find((t) => t.geoid === "12095017703"),
+      ...tracts.find((t) => t.geoid === "36061017800"),
       snap_gap: rows[0],
     };
     const { html, text } = communityFlyer(t);

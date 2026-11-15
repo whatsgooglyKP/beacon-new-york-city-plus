@@ -35,14 +35,14 @@
     "sha256": "6a4f1afd448b42ce4e7111744faad03a147b963f8b02b6ea7012c65872690957"
   },
   {
-    "path": "raw/small_business_fl.pdf",
-    "bytes": 68378,
-    "sha256": "7b699e3c80910bc0429e2a3206b818108d9f1b1d4271a7e6ff801ebcabf8f080"
+    "path": "raw/small_business_ny.pdf",
+    "bytes": 321379,
+    "sha256": "a5fe8d8d55466cb10f9c2d9905f4f03df12b9ee3052adedf8cd2b226cdc78438"
   },
   {
-    "path": "raw/small_business_fl.txt",
-    "bytes": 105860,
-    "sha256": "e989df747bb89411479c35fd35e376ae9497b6f30b87aeff825de876fbf2d189"
+    "path": "raw/small_business_ny.txt",
+    "bytes": 183791,
+    "sha256": "89db2d54009efb470380530a9550cbb88df47c74aa4475733a12958287396da6"
   },
   {
     "path": "raw/snap.zip",
@@ -50,18 +50,18 @@
     "sha256": "f8d09f97fff9b516b2c47e3c8ea7496d4c1cb178fdd8ec1497d6f8d070bb749b"
   },
   {
-    "path": "geography/orlando_neighborhoods.geojson",
-    "bytes": 582525,
-    "sha256": "10ce2647d7a7d97573406c747738bea067ad5923c3d5da1ad9ca743181a23480"
+    "path": "geography/nyc_2020_tract_nta.csv",
+    "bytes": 332236,
+    "sha256": "23e64d755e377bbe29aeb86ac1b03971db39fb1afffadccc860a01cfda018b2d"
   },
   {
     "path": "geography/places.zip",
-    "bytes": 6969907,
-    "sha256": "30d57de7fd40faaf3208bef7bc00f706f70a038aacd2feb1ff1681f68216869e"
+    "bytes": 3379741,
+    "sha256": "2dbe5718443425dc454034ada84cec7ef936beed286289a5110c99c31d634424"
   },
   {
     "path": "geography/tracts.zip",
-    "bytes": 13738088,
-    "sha256": "dd178ccb9c5324492c22ef82c78bfbfe95ebf5248463eeb85d54b00983d85b3c"
+    "bytes": 8853911,
+    "sha256": "80010cc0b3e1ef6d8c27072ec7f679f328d0e1d82b3b96cb744e8811df8221c7"
   }
 ]

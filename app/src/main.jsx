@@ -241,13 +241,13 @@ function TractMap({
       <div
         ref={host}
         className="tract-map"
-        aria-label="Interactive map of 490 Central Florida census tracts"
+        aria-label="Interactive map of 2,327 New York City census tracts"
       />
       <div className="map-title">
         <div className="map-dot" />
         <div>
-          <strong>Central Florida</strong>
-          <small>490 tracts · 4 counties</small>
+          <strong>New York City</strong>
+          <small>2,327 tracts · 5 boroughs</small>
         </div>
       </div>
       <div className="north">
@@ -282,7 +282,7 @@ function App() {
     [error, setError] = useState(),
     [workspace, setWorkspace] = useState(loadWorkspace),
     [selectedId, setSelectedId] = useState(
-      new URLSearchParams(location.search).get("tract") || "12095017703",
+      new URLSearchParams(location.search).get("tract") || "36061017800",
     ),
     [distance, setDistance] = useState("sd"),
     [conservative, setConservative] = useState(false),
@@ -566,7 +566,7 @@ function App() {
           <section className="page-heading">
             <div>
               <div className="eyebrow">
-                CENTRAL FLORIDA · FOOD ACCESS PLANNING
+                NEW YORK CITY · FOOD ACCESS PLANNING
               </div>
               <h1>One route. A defensible next stop.</h1>
               <p>
@@ -643,9 +643,9 @@ function App() {
               </div>
               <div>
                 <strong>
-                  490<small>tracts · 4 counties</small>
+                  2,327<small>tracts · 5 boroughs</small>
                 </strong>
-                <span>Lake, Orange, Osceola, Seminole</span>
+                <span>Bronx, Brooklyn, Manhattan, Queens, Staten Island</span>
               </div>
             </div>
             <div className="metric-card scenario">
@@ -1095,7 +1095,7 @@ function App() {
                         </strong>
                         <p>
                           {selected.official_neighborhood
-                            ? "Official Orlando neighborhood overlap"
+                            ? "Official NYC neighborhood (NTA) assignment"
                             : "Census place / CDP context"}{" "}
                           · {format(selected.largest_place_area_share * 100)}%
                           area overlap. A tract is not a neighborhood.
@@ -1111,7 +1111,7 @@ function App() {
                         ACS 01/2020–12/2024. SRAM released 07/2026; store
                         snapshot 06/2025 and population base 04/2020. SRAM
                         includes SNAP-authorized stores, not supermarket-only
-                        access. Central Florida’s adult reliable-transportation
+                        access. New York City’s adult reliable-transportation
                         rate is unavailable. No current pantry capacity, hours,
                         site suitability or unmet demand is measured.
                       </p>
@@ -1401,7 +1401,7 @@ function App() {
               <h3>Built on open evidence</h3>
               <p>
                 Census ACS, USDA SRAM and official geographic boundaries. Fixed
-                core scope: Lake, Orange, Osceola and Seminole counties. Inputs
+                core scope: the five boroughs of New York City (Bronx, Brooklyn, Manhattan, Queens, and Staten Island). Inputs
                 are traceable to the source and cleaning review report.
               </p>
             </div>
@@ -1468,7 +1468,7 @@ function App() {
                   : "No blocking pipeline issues"}
               </h3>
               <p>
-                490 unique tract keys · all source snapshots retained ·{" "}
+                2,327 unique tract keys · all source snapshots retained ·{" "}
                 {data.run.runtime_seconds}s last pipeline run
               </p>
             </div>

@@ -16,7 +16,7 @@ from clean import read_checked, normalize_geoid
 
 def build_tables(P, O, cfg):
     pdf_text = subprocess.run(
-        ["pdftotext", "-layout", str(P / "raw/small_business_fl.pdf"), "-"],
+        ["pdftotext", "-layout", str(P / "raw/small_business_ny.pdf"), "-"],
         check=True,
         capture_output=True,
         text=True,
@@ -35,7 +35,7 @@ def build_tables(P, O, cfg):
         "grocery": "1hXW0xzQs6pi4neh9AQr7m7roSLfmm2s2",
         "retailers": "1jAhYp9mp8Ywj2GhhXM-9Rec0PyaE3rgy",
         "mortgage": "1FsXM_sRakArOWBLmwsYfrBHpFlactfGP",
-        "small_business_fl": "1pV5Bb3wFn826InKwytSAKwdLqCKQlXqJ",
+        "small_business_ny": None,
     }
 
     def snake(s):
@@ -168,6 +168,7 @@ def build_tables(P, O, cfg):
             wide = pd.DataFrame(
                 {"geoid": d.geoid, "tract_census_name": d.NAME}
             ).set_index("geoid")
+            acs_spine = set(wide.index)
         wide = wide.join(num, how="outer", validate="one_to_one")
         vals = d.drop(columns=["GEO_ID", "NAME", "geoid"])
         vc = vals.stack().value_counts()
@@ -191,7 +192,7 @@ def build_tables(P, O, cfg):
                 geoid_format="1400000US + 11-digit FIPS",
                 duplicate_rows=int(d.duplicated().sum()),
                 duplicate_geoids=int(d.geoid.duplicated().sum()),
-                county_values="Lake County; Orange County; Osceola County; Seminole County",
+                county_values="; ".join(sorted(COUNTIES.values())),
                 special_values=json.dumps(badcount),
                 notes="Drop second descriptive header and all-empty trailing unnamed column. MOEs are 90% MOEs; percentages already 0–100.",
             )
@@ -317,7 +318,7 @@ def build_tables(P, O, cfg):
             source_url="https://drive.google.com/file/d/"
             + SOURCES["mortgage"]
             + "/view",
-            geography="tract; 7 FL counties plus NYC/SLC",
+            geography="tract; Central Florida, NYC five boroughs, and Salt Lake County in the source file",
             vintage="Activity 01/2025–12/2025 (README)",
             actual_rows_all_regions=len(raw),
             core_rows=len(d),
@@ -325,76 +326,94 @@ def build_tables(P, O, cfg):
             geoid_format="11-digit FIPS; county_fips is 5 digits",
             duplicate_rows=int(d.duplicated().sum()),
             duplicate_geoids=int(d.geoid.duplicated().sum()),
-            county_values="Brevard; Lake; Marion; Orange; Osceola; Seminole; Volusia",
+            county_values="; ".join(sorted(d.area.astype(str).unique())),
             special_values="No missing core source cells",
-            notes="denial_rate is 0–1 fraction. Core has 487/490 rows; absent tract is unknown, not zero loans. Source README says 538 ungeocoded applications excluded. Not used in food ranking.",
+            notes=f"denial_rate is 0–1 fraction. Core has {len(d)} source rows in the NYC five boroughs (source file also has Central Florida and Salt Lake County). Absent tracts are unknown, not zero loans. Source README says 538 ungeocoded applications excluded. Not used in food ranking.",
         )
     )
     # PDF records, deliberately segregated from food indicators.
     rows = []
     county = None
     income_group = None
+    state_fips = cfg["scope"]["state_fips"]
+    allowlist = {code[-3:] for code in COUNTIES}
+    cra_source_rows = 0
     for line in pdf_text.splitlines():
-        m = re.match(r"\s*([A-Z ]+) COUNTY \((\d{3})\), FL", line)
+        m = re.match(r"\s*([A-Z ]+) COUNTY \((\d{3})\), ([A-Z]{2})", line)
         if m:
-            county = m.group(2)
-        if line.strip() in [
-            "Low Income",
-            "Moderate Income",
-            "Middle Income",
-            "Upper Income",
-            "Unknown Income",
-        ]:
-            income_group = line.strip()
+            county = m.group(2) if m.group(3) == "NY" and m.group(2) in allowlist else None
+            income_group = None
+            continue
+        stripped = line.strip()
+        if (
+            "Income" in stripped
+            and not re.match(r"\d{4}\.\d{2}", stripped)
+            and len(stripped) < 80
+            and "Characteristics" not in stripped
+        ):
+            income_group = stripped
+            continue
         m = re.match(r"\s*(\d{4}\.\d{2})\s+(.+)", line)
-        if m:
-            fields = m.group(2).split()
-            assert len(fields) == 8
-            vals = [int(x.replace(",", "")) for x in fields]
-            gid = "12" + county + m.group(1).replace(".", "")
-            r = dict(geoid=gid, cra_income_group=income_group)
-            for nm, v in zip(
-                [
-                    "loans_le100k_count",
-                    "loans_le100k_amount_thousands_usd",
-                    "loans_100k_250k_count",
-                    "loans_100k_250k_amount_thousands_usd",
-                    "loans_gt250k_count",
-                    "loans_gt250k_amount_thousands_usd",
-                    "loans_revenue_le1m_count",
-                    "loans_revenue_le1m_amount_thousands_usd",
-                ],
-                vals,
-            ):
-                r["cra_" + nm] = v
-            rows.append(r)
+        if not m:
+            continue
+        cra_source_rows += 1
+        if county is None:
+            continue
+        fields = m.group(2).split()
+        if len(fields) != 8:
+            raise ValueError(f"CRA tract {m.group(1)} in county {county} has {len(fields)} numeric fields, not 8")
+        vals = [int(x.replace(",", "")) for x in fields]
+        gid = state_fips + county + m.group(1).replace(".", "")
+        r = dict(geoid=gid, cra_income_group=income_group)
+        for nm, v in zip(
+            [
+                "loans_le100k_count",
+                "loans_le100k_amount_thousands_usd",
+                "loans_100k_250k_count",
+                "loans_100k_250k_amount_thousands_usd",
+                "loans_gt250k_count",
+                "loans_gt250k_amount_thousands_usd",
+                "loans_revenue_le1m_count",
+                "loans_revenue_le1m_amount_thousands_usd",
+            ],
+            vals,
+        ):
+            r["cra_" + nm] = v
+        rows.append(r)
     cra = pd.DataFrame(rows)
     assert not cra.geoid.duplicated().any()
-    cra.to_csv(O / "small_business_fl_extracted.csv", index=False)
-    wide = wide.join(cra.set_index("geoid"), how="outer", validate="one_to_one")
+    # Keep only tracts already on the ACS/geography spine; do not expand the core.
+    cra = cra[cra.geoid.isin(wide.index)].copy()
+    cra.to_csv(O / "small_business_ny_extracted.csv", index=False)
+    wide = wide.join(cra.set_index("geoid"), how="left", validate="one_to_one")
     inventory.append(
         dict(
-            source="small_business_fl",
-            path="raw/small_business_fl.pdf",
-            source_url="https://drive.google.com/file/d/"
-            + SOURCES["small_business_fl"]
-            + "/view",
-            geography="tract under county/page/group headings",
+            source="small_business_ny",
+            path="raw/small_business_ny.pdf",
+            source_url="https://drive.google.com/drive/folders/1zuwSZjkK3gcvEzNFPJ8THFRw9ulCgA-p",
+            geography="tract under county/page/group headings; NYC five boroughs only",
             vintage="Activity 01/2024–12/2024",
-            actual_rows_all_regions=489,
-            core_rows=489,
+            actual_rows_all_regions=cra_source_rows,
+            core_rows=len(cra),
             columns="8 numeric + tract + county context",
-            geoid_format="0302.06 requires state 12 and county 069 context",
+            geoid_format=f"0020.01 requires state {state_fips} and county context",
             duplicate_rows=0,
             duplicate_geoids=0,
-            county_values="Lake; Orange; Osceola; Seminole",
-            notes="23-page CRA report, not SBA lending. Eight columns; dollar amounts in thousands. 489 extracted records; one core tract absent. Group/subtotal/page rows excluded. Extraction not visually verified line by line. Not used in food ranking.",
+            county_values="; ".join(COUNTIES.values()),
+            notes=(
+                "113-page CRA MSA aggregate report (NY-NJ metro), not SBA lending. "
+                f"Eight columns; dollar amounts in thousands. {len(cra)} extracted NYC tract records; "
+                "tracts outside the five boroughs were skipped. Absent core tracts are unknown, not zero. "
+                "Group/subtotal/page rows excluded. Extraction not visually verified line by line. "
+                "Not used in food ranking."
+            ),
         )
     )
     # Keep retailer geography at address/point level per Appendix B; do NOT infer tract counts.
     r = read_checked(P / "raw/retailers.csv", cfg)
+    state_abbrev = cfg["scope"]["state_abbrev"]
     rr = r[
-        (r.State.str.upper().eq("FL"))
+        (r.State.str.upper().eq(state_abbrev))
         & r.County.str.strip().str.title().isin(COUNTIES.values())
     ].copy()
     rr.columns = [snake(c) for c in rr.columns]
@@ -446,8 +465,10 @@ def build_tables(P, O, cfg):
             notes="Confirms initial release 07/2026 and intentional blank cells.",
         )
     )
-    wide = wide.sort_index()
-    assert len(wide) == 490
+    # Stay on the ACS county-allowlist spine; do not auto-expand for SRAM/HMDA-only tracts.
+    wide = wide.loc[sorted(acs_spine)]
+    assert set(wide.index) == acs_spine
+    assert wide.index.str[:5].isin(COUNTIES).all()
     wide.to_csv(O / "tract_all_sources.csv", index_label="geoid")
     wide.to_parquet(O / "tract_all_sources.parquet")
     # Curated organizer-facing field names with explicit units and estimate/MOE pairing.
@@ -518,7 +539,7 @@ def build_tables(P, O, cfg):
         n, on=["geoid", "county"], how="left", validate="one_to_one"
     )
     c["limitations"] = (
-        "Screening signals, not measured unmet food need. No pantry capacity, service coverage, current hours, food insecurity prevalence or CFL reliable-transportation rate. Census places are not neighborhoods; review spatial labels. Population denominators are not sample sizes."
+        "Screening signals, not measured unmet food need. No pantry capacity, service coverage, current hours, food insecurity prevalence or NYC adult reliable-transportation rate. Official NTA labels are planning geographies, not proof of a residential neighborhood; review spatial labels. Population denominators are not sample sizes."
     )
     c.to_csv(O / "tract_clean.csv", index=False)
     c.to_parquet(O / "tract_clean.parquet", index=False)
@@ -619,8 +640,8 @@ def build_tables(P, O, cfg):
         "group_quarters_count": int(c.group_quarters_flag.eq(1).sum()),
         "retailers_core": len(rr),
         "mapping_confidence_counts": c.mapping_confidence.value_counts().to_dict(),
-        "actual_orlando_neighborhood_assignments": int(
-            c.official_neighborhood.notna().sum()
+        "actual_nta_assignments": int(
+            c.official_neighborhood.fillna("").ne("").sum()
         ),
         "robust_high_poverty_lila_count": int(
             (c.high_poverty_lila_candidate & c.poverty_above_q75_robust).sum()
@@ -654,7 +675,7 @@ def build_inventories(P, O, cfg):
         "grocery": "1hXW0xzQs6pi4neh9AQr7m7roSLfmm2s2",
         "retailers": "1jAhYp9mp8Ywj2GhhXM-9Rec0PyaE3rgy",
         "mortgage": "1FsXM_sRakArOWBLmwsYfrBHpFlactfGP",
-        "small_business_fl": "1pV5Bb3wFn826InKwytSAKwdLqCKQlXqJ",
+        "small_business_ny": None,
     }
     S = {
         "": "blank",
@@ -855,7 +876,7 @@ def build_inventories(P, O, cfg):
                     notes="Includes 90% MOE interpretation and scope.",
                 )
             )
-    # Mortgage field dictionary and source coverage (the full 7-county footprint is preserved here).
+    # Mortgage field dictionary and source coverage (all source regions are preserved in the coverage table).
     m = pd.read_excel(P / "raw/mortgage.xlsx", sheet_name="Data", dtype=str).fillna("")
     m["geoid"] = m.census_tract.str.zfill(11)
     mc = m[m.geoid.str[:5].isin(C)]
@@ -882,7 +903,7 @@ def build_inventories(P, O, cfg):
             vintage="Activity 01/2025–12/2025 per README",
             geoid_format="11-digit FIPS; county_fips 5-digit",
             county_counts=json.dumps(m.groupby("area").size().to_dict()),
-            notes="7 FL counties: Brevard, Lake, Marion, Orange, Osceola, Seminole, Volusia. Denial rate is FRACTION 0–1. Converted separate hmda_denial_rate_pct to 0–100. Three missing core tracts are unknown, not zero. README reports 538 ungeocoded applications excluded. Not a food-need input.",
+            notes="Source file covers Central Florida, NYC, and Salt Lake County; core keeps NYC five boroughs only. Denial rate is FRACTION 0–1. Converted separate hmda_denial_rate_pct to 0–100. Absent core tracts are unknown, not zero. README reports 538 ungeocoded applications excluded. Not a food-need input.",
         )
     )
     inv.append(
@@ -919,7 +940,7 @@ def build_inventories(P, O, cfg):
             )
         )
     r = pd.read_csv(P / "raw/retailers.csv", dtype=str, keep_default_na=False)
-    rc = r[r.State.eq("FL") & r.County.str.title().isin(C.values())]
+    rc = r[r.State.str.upper().eq(cfg["scope"]["state_abbrev"]) & r.County.str.title().isin(C.values())]
     rr = pd.read_csv(O / "snap_retailers_core.csv", dtype=str, keep_default_na=False)
     inv.append(
         dict(
@@ -965,20 +986,18 @@ def build_inventories(P, O, cfg):
                 is_moe=False,
             )
         )
-    cra = pd.read_csv(O / "small_business_fl_extracted.csv", dtype={"geoid": str})
+    cra = pd.read_csv(O / "small_business_ny_extracted.csv", dtype={"geoid": str})
     coverage.append(
         dict(
-            source="small_business_fl",
+            source="small_business_ny",
             **{name: int(cra.geoid.str.startswith(fp).sum()) for fp, name in C.items()},
         )
     )
     inv.append(
         dict(
-            source="small_business_fl",
-            path="raw/small_business_fl.pdf",
-            source_url="https://drive.google.com/file/d/"
-            + ids["small_business_fl"]
-            + "/view",
+            source="small_business_ny",
+            path="raw/small_business_ny.pdf",
+            source_url="https://drive.google.com/drive/folders/1zuwSZjkK3gcvEzNFPJ8THFRw9ulCgA-p",
             geography="tract under county/page headings",
             actual_rows_all_regions=len(cra),
             core_rows=len(cra),
@@ -986,9 +1005,9 @@ def build_inventories(P, O, cfg):
             duplicate_rows=int(cra.duplicated().sum()),
             duplicate_geoids=int(cra.geoid.duplicated().sum()),
             vintage="Activity 01/2024–12/2024",
-            geoid_format="0302.06 + county 069 + state 12 → 12069030206",
+            geoid_format="0020.01 + county 005 + state 36 → 36005002001",
             county_counts=json.dumps(cra.geoid.str[:5].map(C).value_counts().to_dict()),
-            notes="23-page CRA Small Business Loans report, NOT SBA loans. Eight numeric columns; dollar amounts in THOUSANDS. 489 tract records; absent one core tract not imputed. Subtotals excluded. Not used for food ranking. PDF numeric extraction not visually reviewed line by line.",
+            notes="113-page CRA Small Business Loans report for the NY-NJ metro, NOT SBA loans. Eight numeric columns; dollar amounts in THOUSANDS. NYC five-borough tract records only; absent core tracts not imputed. Subtotals and non-NYC counties excluded. Not used for food ranking. PDF numeric extraction not visually reviewed line by line.",
         )
     )
     for c in cra.columns:
@@ -996,7 +1015,7 @@ def build_inventories(P, O, cfg):
             continue
         col.append(
             dict(
-                source="small_business_fl",
+                source="small_business_ny",
                 original_column=c,
                 clean_column=c,
                 label=c,

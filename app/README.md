@@ -26,7 +26,7 @@ Each organizer evidence card and decision brief now includes held-out expected S
 - **Ask the Desk:** deterministic natural-language Q&A for flagged Apopka tracts, individual evidence, missing information and official resource referrals. Every answer carries its active lens, sources and limitations; no LLM/API keys or invented pantry locations.
 - **Human recommendation controls:** reason-required replacement, independent confirm/challenge of the screening hypothesis, preserved reviewer disagreement and planning-only manual overrides. The evidence-screening counts never change with local decisions.
 - **Editable/deactivatable observations:** own-alias amendments and withdrawal reasons are append-only. Current views and briefs use active amended notes; full history remains inspectable. Aliases are not authentication.
-- **Community flyer/message:** separate resident-facing printable HTML and copyable text, no internal scores/staff notes, explicit organizer-to-fill placeholders and verification warnings. No automatic sending or posting. Official food resource: https://feedhopenow.org/find-help/food-finder/ — call ahead; no food-bank warehouse pickup is implied.
+- **Community flyer/message:** separate resident-facing printable HTML and copyable text, no internal scores/staff notes, explicit organizer-to-fill placeholders and verification warnings. No automatic sending or posting. Official food resource: https://www.foodbanknyc.org/find-food/ — call ahead; no food-bank warehouse pickup is implied.
 - **Source handoff:** `beacon-action-desk-source-v2.zip` contains the app source, tests, lockfile and the six audited output snapshots needed by `prepare_data.py`. Unzip, `cd beacon-cfl/app`, `npm ci` once, then `npm start`. `npm test` rebuilds and runs all tests. No node_modules, credentials or browser notes are bundled. The large cleaner/raw-data bundle remains separate.
 
 Community draft examples: `exports/apopka-community-flyer-v2-draft.html`, `.txt`, `.pdf`; `screenshots/community-flyer-v2.png` is a genuine one-page PDF raster, not a browser screenshot. Public-directory examples are available in the static build at `./examples/`.
@@ -58,10 +58,10 @@ Then open http://localhost:5174/. `dist/` is self-contained, with relative asset
 
 ## What works
 
-- Clickable/pannable/zoomable offline Leaflet map of all 490 tracts, colored by the poverty estimate among selected LILA/uncertainty-lens tracts. This is an explicitly defined screening score, not a model of hunger or unmet demand.
+- Clickable/pannable/zoomable offline Leaflet map of all 2,327 tracts, colored by the poverty estimate among selected LILA/uncertainty-lens tracts. This is an explicitly defined screening score, not a model of hunger or unmet demand.
 - Default sorted shortlist of 68 high-poverty + straight-line LILA candidates; 97 under driving. Conservative poverty-lower-bound mode yields 7 straight-line or 14 driving candidates. County/search filters and reason-required manual reordering preserve the evidence values.
 - Friendly place/neighborhood labels and mapping confidence. Every tract ID stays visible. The app does not equate a tract, CDP, city and neighborhood.
-- Apopka tract 12095017703: poverty 43.7% ±11.4 pp; both distance definitions flagged; SNAP 21.5% ±7.5 pp. Actual sample size is **not provided**. The app correctly avoids claiming a confirmed small sample.
+- East Harlem (North) tract 36061017800: poverty 29.9% ±11.1 pp; SNAP 13.3% ±6.1 pp versus expected 32.9%. Not a USDA LILA tract. Actual sample size is **not provided**. The app correctly avoids claiming a confirmed small sample.
 - Plain-English evidence, 90% interval, definition/vintage/transportation limitations, and links to actual sources. Sources are mixed-vintage, not current service data.
 - Approve/reject for local verification with a required reason; owner/status assignment; unverified notes/flags; append-only audit entries. Approval does not dispatch a truck.
 - Two reviewer aliases retain opposing decisions and surface a disagreement. Same-origin tabs synchronize through localStorage events. This is a **same-browser collaboration demonstration**, not authenticated multi-user storage across machines. Local notes are user-entered and never treated as source data.
@@ -77,7 +77,7 @@ Applied the supplied Beacon brand guide (04/2026): Primary #1E343F, #385981, #6B
 
 `prepare_data.py` reads the audited `../output/tract_clean.csv`, `tracts.geojson`, source hashes, pipeline run info and review JSON. It preserves string GEOIDs and numeric nulls. Public JSON snapshots are in `public/data/`; no local edits write back to the cleaner. The app keeps data-derived fields separate from user decisions and observations. Original public sources: https://drive.google.com/drive/folders/1zuwSZjkK3gcvEzNFPJ8THFRw9ulCgA-p
 
-Store access is USDA SRAM access to SNAP-authorized stores, not supermarket-only FARA. Adult reliable-transportation data are unavailable for Central Florida. Pantry capacity, hours, site suitability and current unmet service demand are not in these inputs. Local validation is essential.
+Store access is USDA SRAM access to SNAP-authorized stores, not supermarket-only FARA. Adult reliable-transportation data are unavailable for New York City. Pantry capacity, hours, site suitability and current unmet service demand are not in these inputs. Local validation is essential.
 
 ## Verification
 

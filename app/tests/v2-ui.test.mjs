@@ -95,14 +95,14 @@ test("v2 compiled workflow covers cited Q&A, hypothesis disagreement, note amend
     node.dispatchEvent(new w.Event("change", { bubbles: true }));
   };
   click("Ask the Desk");
-  await until(() => button("Why was 17703 flagged?"));
-  click("Why was 17703 flagged?");
+  await until(() => button("Why was 36061017800 flagged?"));
+  click("Why was 36061017800 flagged?");
   await until(() => w.document.querySelector(".desk-answer"));
   assert.ok(
-    w.document.querySelector(".desk-answer").textContent.includes("43.7%"),
+    w.document.querySelector(".desk-answer").textContent.includes("29.9%"),
   );
   assert.ok(
-    w.document.querySelector(".desk-answer").textContent.includes("11.4"),
+    w.document.querySelector(".desk-answer").textContent.includes("11.1"),
   );
   click("What resources exist near me?");
   await until(() => w.document.querySelectorAll(".desk-answer").length === 2);
@@ -113,7 +113,7 @@ test("v2 compiled workflow covers cited Q&A, hypothesis disagreement, note amend
   );
   assert.ok(
     w.document.querySelector(
-      'a[href="https://feedhopenow.org/find-help/food-finder/"]',
+      'a[href="https://www.foodbanknyc.org/find-food/"]',
     ),
   );
   await close();
@@ -179,22 +179,29 @@ test("v2 compiled workflow covers cited Q&A, hypothesis disagreement, note amend
   await pause(30);
   click("Save observation change");
   await until(() => !w.document.querySelector(".desk-observation"));
+  click("Driving distance");
+  await until(() => w.document.querySelectorAll(".tract-row").length === 4);
+  w.document.querySelector(".tract-select").click();
+  await until(() =>
+    new URL(w.location.href).searchParams.get("tract") === "36047034000" ||
+    w.document.body.textContent.includes("Coney Island"),
+  );
   click("Replace / review inferred need");
   await until(() =>
     w.document.querySelector('[aria-label="Replacement tract"]'),
   );
   changeSelect(
     w.document.querySelector('[aria-label="Replacement tract"]'),
-    "12095017600",
+    "36047105804",
   );
   input(
     w.document.querySelector('[aria-label="Replacement reason"]'),
-    "Investigate the adjacent Apopka tract instead",
+    "Investigate the Spring Creek tract instead",
   );
   await pause(30);
   click("Record replacement");
   await until(
-    () => new URL(w.location.href).searchParams.get("tract") === "12095017600",
+    () => new URL(w.location.href).searchParams.get("tract") === "36047105804",
   );
   await close();
   const stored = JSON.parse(w.localStorage.getItem("beacon-action-desk-v1"));
@@ -208,7 +215,7 @@ test("v2 compiled workflow covers cited Q&A, hypothesis disagreement, note amend
     stored.events.filter((e) => e.kind === "observation_deactivate").length,
     1,
   );
-  assert.equal(w.document.querySelectorAll(".tract-row").length, 67);
+  assert.equal(w.document.querySelectorAll(".tract-row").length, 3);
   click("Community flyer / message");
   await until(() => w.document.querySelector("iframe"));
   const html = w.document.querySelector("iframe").srcdoc;

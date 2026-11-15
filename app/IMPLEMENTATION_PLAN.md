@@ -1,3 +1,5 @@
+> Historical Central Florida delivery note. Current NYC-edition counts, metrics, and the East Harlem demo tract live in the root README.md, FINDINGS.md, MODEL_CARD.md, and TEST_RESULTS.md. Do not treat the Apopka / 490-tract figures below as this repository's current results.
+
 # Approved Neighborhood Action Desk implementation
 
 Prepared 11/2026. Kevin approved the supplied feature/design brief. Implementation uses a static React/Vite app and Leaflet with local boundary geometry, not a production routing engine.

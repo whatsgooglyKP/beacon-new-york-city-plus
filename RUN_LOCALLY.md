@@ -51,8 +51,8 @@ This puts the project in your Documents folder:
 
 ```powershell
 cd $HOME\Documents
-git clone https://github.com/whatsgooglyKP/BEACON-FAAB.v3.git
-cd BEACON-FAAB.v3\app
+git clone https://github.com/whatsgooglyKP/beacon-new-york-city-plus.git
+cd beacon-new-york-city-plus\app
 ```
 
 ### 4. Install and start
@@ -73,20 +73,20 @@ Start-Process "http://localhost:5173/?tract=12095017703"
 ```
 
 - Full app: http://localhost:5173
-- Apopka demo view: http://localhost:5173/?tract=12095017703. For the demo, turn **Straight-line** on and leave **conservative mode** off.
+- East Harlem demo view: http://localhost:5173/?tract=36061017800. For the demo, turn **Straight-line** on and leave **conservative mode** off.
 
 **To stop the app**, click in the PowerShell window and press `Ctrl + C`.
 **To run it again later**, open PowerShell and run:
 
 ```powershell
-cd $HOME\Documents\BEACON-FAAB.v3\app
+cd $HOME\Documents\beacon-new-york-city-plus\app
 npm start
 ```
 
 **To get the latest changes** from GitHub:
 
 ```powershell
-cd $HOME\Documents\BEACON-FAAB.v3
+cd $HOME\Documents\beacon-new-york-city-plus
 git pull
 cd app
 npm install
@@ -99,13 +99,13 @@ npm install
 Install [Git](https://git-scm.com/downloads), [Node.js](https://nodejs.org) 20.19+ or 22.12+, and Python 3 (already on most Macs; otherwise [python.org](https://www.python.org/downloads/)). Then:
 
 ```bash
-git clone https://github.com/whatsgooglyKP/BEACON-FAAB.v3.git
-cd BEACON-FAAB.v3/app
+git clone https://github.com/whatsgooglyKP/beacon-new-york-city-plus.git
+cd beacon-new-york-city-plus/app
 npm install
 npm start
 ```
 
-Open http://localhost:5173 (or http://localhost:5173/?tract=12095017703 for the Apopka demo). Press `Ctrl + C` to stop.
+Open http://localhost:5173 (or http://localhost:5173/?tract=36061017800 for the East Harlem demo). Press `Ctrl + C` to stop.
 
 ---
 

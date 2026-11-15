@@ -1,4 +1,4 @@
-"""Label tracts by explicit polygon overlap, never by a guessed neighborhood."""
+"""Label tracts by explicit polygon overlap or an official tract-NTA crosswalk."""
 
 import geopandas as gpd
 import pandas as pd
@@ -8,6 +8,7 @@ def build_geography(root, output, config):
     geography = root / "geography"
     tracts = gpd.read_file(geography / "tracts.zip")
     counties = config["county_names"]
+    boroughs = config.get("borough_names", counties)
     tracts = (
         tracts[tracts.GEOID.str[:5].isin(counties)]
         .copy()
@@ -41,6 +42,7 @@ def build_geography(root, output, config):
     for _, tract in tracts.iterrows():
         matches = overlap[overlap.GEOID.eq(tract.GEOID)]
         county = counties[tract.GEOID[:5]]
+        borough = boroughs[tract.GEOID[:5]]
         number = f"{int(tract.TRACTCE)//100}.{int(tract.TRACTCE)%100:02d}"
         if len(matches):
             match = matches.iloc[0]
@@ -49,9 +51,9 @@ def build_geography(root, output, config):
                 "High" if share >= high else "Medium" if share >= medium else "Low"
             )
             label = (
-                f"{match.place_name} ({county} Co.)"
+                f"{match.place_name} ({borough})"
                 if share >= medium
-                else f"Mixed / unincorporated near {match.place_name} ({county} Co.)"
+                else f"Mixed / unincorporated near {match.place_name} ({borough})"
             )
             name = match.place_name
             identifier = match.place_geoid
@@ -61,13 +63,14 @@ def build_geography(root, output, config):
             share = 0.0
             name = ""
             identifier = ""
-            label = f"Unincorporated {county} Co. — tract {number}"
+            label = f"Unincorporated {borough} — tract {number}"
             method = "No Census place/CDP overlap; no neighborhood inferred"
         rows.append(
             dict(
                 geoid=tract.GEOID,
                 tract_number=number,
                 county=county,
+                borough=borough,
                 neighborhood_label=label,
                 place_name=name,
                 place_geoid=identifier,
@@ -79,56 +82,46 @@ def build_geography(root, output, config):
             )
         )
     labels = pd.DataFrame(rows).sort_values("geoid")
-    neighborhoods = gpd.read_file(geography / "orlando_neighborhoods.geojson").to_crs(
-        tracts.crs
+    nta = pd.read_csv(
+        geography / "nyc_2020_tract_nta.csv",
+        dtype=str,
     )
-    intersections = gpd.overlay(
-        tracts[["GEOID", "tract_area_m2", "geometry"]],
-        neighborhoods,
-        how="intersection",
-        keep_geom_type=False,
-    )
-    intersections["tract_area_share"] = intersections.area / intersections.tract_area_m2
-    intersections = intersections[
-        intersections.tract_area_share > 0.000001
-    ].sort_values(["GEOID", "tract_area_share"], ascending=[True, False])
-    intersections.drop(columns="geometry").rename(columns={"GEOID": "geoid"}).to_csv(
-        output / "tract_orlando_neighborhood_overlaps.csv", index=False
-    )
+    nta["geoid"] = nta["GEOID"].str.zfill(11)
+    nta.to_csv(output / "tract_nta_assignments.csv", index=False)
     labels["official_neighborhood"] = ""
     labels["neighborhood_area_share"] = float("nan")
     labels["neighborhood_candidates"] = ""
+    labels["nta_code"] = ""
     labels["mapping_source"] = (
-        "Census TIGER/Line Florida tract and place/CDP boundaries"
+        "Census TIGER/Line New York tract and place/CDP boundaries"
     )
     labels["source_retrieved"] = "11/2026"
+    nta_by_geoid = nta.drop_duplicates("geoid").set_index("geoid")
     for index, row in labels.iterrows():
-        matches = intersections[intersections.GEOID.eq(row.geoid)]
-        if not len(matches):
+        if row.geoid not in nta_by_geoid.index:
             continue
-        match = matches.iloc[0]
-        labels.loc[index, "neighborhood_candidates"] = "; ".join(
-            f"{value.NeighborhoodName}: {value.tract_area_share:.1%} tract area"
-            for _, value in matches.iterrows()
+        match = nta_by_geoid.loc[row.geoid]
+        labels.loc[index, "neighborhood_candidates"] = (
+            f"{match.NTAName} ({match.NTACode}); {match.CDTAName}"
         )
-        labels.loc[index, "neighborhood_area_share"] = match.tract_area_share
-        if match.tract_area_share >= medium:
-            labels.loc[index, "official_neighborhood"] = match.NeighborhoodName
-            labels.loc[index, "neighborhood_label"] = (
-                f"{match.NeighborhoodName} ({row.county} Co.)"
-            )
-            labels.loc[index, "mapping_confidence"] = (
-                "High" if match.tract_area_share >= high else "Medium"
-            )
-            labels.loc[index, "mapping_method"] = (
-                "Largest tract-area intersection with official Orlando neighborhood; at least 50% of tract area"
-            )
-            labels.loc[index, "mapping_source"] = (
-                "City of Orlando Neighborhoods (125 polygons), with Census tract geometry"
-            )
-            labels.loc[index, "boundary_vintage"] = (
-                "Tracts 01/2024; neighborhoods vintage not provided"
-            )
+        labels.loc[index, "official_neighborhood"] = match.NTAName
+        labels.loc[index, "nta_code"] = match.NTACode
+        labels.loc[index, "neighborhood_label"] = (
+            f"{match.NTAName} ({row.borough})"
+        )
+        labels.loc[index, "mapping_confidence"] = "High"
+        labels.loc[index, "mapping_method"] = (
+            "Official NYC Department of City Planning 2020 Census tract to Neighborhood Tabulation Area assignment"
+        )
+        labels.loc[index, "mapping_source"] = (
+            "NYC DCP 2020 Tract-NTA crosswalk, with Census TIGER/Line 2024 tract geometry"
+        )
+        labels.loc[index, "boundary_vintage"] = (
+            "Tracts 01/2024; NTA vintage 2020"
+        )
+        labels.loc[index, "mapping_limitation"] = (
+            "Official NTA assignment is a planning geography, not a residential neighborhood identity or community board. Labels still require local review."
+        )
     labels.to_csv(output / "tract_neighborhoods.csv", index=False)
     mapped = tracts.merge(
         labels[["geoid", "neighborhood_label"]], left_on="GEOID", right_on="geoid"

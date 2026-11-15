@@ -9,36 +9,36 @@ if (fs.existsSync(file)) {
   const { tracts } = JSON.parse(
     fs.readFileSync(new URL("../public/data/tracts.json", import.meta.url)),
   );
-  const selected = tracts.find((t) => t.geoid === "12095017703");
+  const selected = tracts.find((t) => t.geoid === "36061017800");
   test("Ask explains exact short tract ID and uncertainty with sources", () => {
-    const a = m.answerDesk("Why was 17703 flagged?", {
+    const a = m.answerDesk("Why was 36061017800 flagged?", {
       tracts,
       selected,
       distance: "sd",
     });
-    assert.ok(a.text.includes("43.7%"));
-    assert.ok(a.text.includes("11.4"));
-    assert.ok(a.text.includes("12095017703"));
+    assert.ok(a.text.includes("29.9%"));
+    assert.ok(a.text.includes("11.1"));
+    assert.ok(a.text.includes("36061017800"));
     assert.ok(a.sources.length);
     assert.ok(a.limitations.includes("sample size"));
   });
-  test("Ask lists every eligible Apopka tract and current lens", () => {
-    const a = m.answerDesk("Which Apopka tracts are flagged?", {
+  test("Ask lists every eligible Coney Island tract and current lens", () => {
+    const a = m.answerDesk("Which Coney Island-Sea Gate tracts are flagged?", {
       tracts,
       selected,
-      distance: "sd",
+      distance: "dd",
     });
-    assert.ok(a.rows.length >= 2);
-    assert.ok(a.rows.some((t) => t.geoid === selected.geoid));
+    assert.ok(a.rows.length >= 1);
+    assert.ok(a.rows.some((t) => t.official_neighborhood === "Coney Island-Sea Gate"));
     assert.ok(
       a.rows.every(
         (t) =>
-          t.place_name === "Apopka" &&
-          t.lila_sd_half_10 === 1 &&
-          t.poverty_pct >= 17.025,
+          /Coney Island/i.test(t.official_neighborhood || "") &&
+          t.lila_dd_half_10 === 1 &&
+          t.poverty_pct >= 23.2,
       ),
     );
-    assert.ok(a.text.includes("straight-line"));
+    assert.ok(a.text.includes("driving"));
     assert.ok(a.sources.length);
   });
   test("Ask missing information never invents transportation or pantry capacity", () => {
@@ -56,7 +56,7 @@ if (fs.existsSync(file)) {
     });
     assert.ok(
       a.sources.some(
-        (s) => s.url === "https://feedhopenow.org/find-help/food-finder/",
+        (s) => s.url === "https://www.foodbanknyc.org/find-food/",
       ),
     );
     assert.ok(a.text.includes("call ahead"));
@@ -84,15 +84,15 @@ if (fs.existsSync(file)) {
     fs.readFileSync(new URL("../public/data/tracts.json", import.meta.url)),
   );
   const d = await import("../src/domain.js");
-  const source = "12095017703",
-    target = "12095017600";
+  const source = "36047034000",
+    target = "36047105804";
   test("replacement requires valid different IDs and a reason, preserves baseline and records overrides", () => {
     assert.equal(
       typeof m.replacementEvent,
       "function",
       "Traceable replacement is missing",
     );
-    const context = { tracts, events: [] };
+    const context = { tracts, events: [], distance: "dd" };
     assert.throws(
       () => m.replacementEvent(source, target, " ", context),
       /reason/i,
@@ -110,18 +110,18 @@ if (fs.existsSync(file)) {
     assert.equal(e.kind, "replacement");
     assert.equal(e.geoid, source);
     assert.equal(e.targetGeoid, target);
-    const rows = m.applyReplacements(d.candidates(tracts), tracts, [e]);
+    const rows = m.applyReplacements(d.candidates(tracts, "dd"), tracts, [e]);
     assert.equal(rows[0].geoid, target);
     assert.ok(!rows.some((t) => t.geoid === source));
     assert.equal(new Set(rows.map((t) => t.geoid)).size, rows.length);
     assert.equal(JSON.stringify(tracts), before);
     assert.throws(
       () =>
-        m.replacementEvent(target, source, "reverse", { tracts, events: [e] }),
+        m.replacementEvent(target, source, "reverse", { tracts, events: [e], distance: "dd" }),
       /cycle/i,
     );
     const outside = tracts.find(
-      (t) => t.poverty_pct != null && t.poverty_pct < 17.025,
+      (t) => t.poverty_pct != null && t.poverty_pct < 23.2,
     );
     assert.equal(
       m.replacementEvent(
@@ -167,7 +167,7 @@ if (fs.existsSync(file)) {
 
 {
   const d = await import("../src/domain.js");
-  const geoid = "12095017703";
+  const geoid = "36061017800";
   test("observation edits and deactivation retain immutable history and remove withdrawn text from current brief", () => {
     assert.equal(
       typeof d.observationChange,
@@ -247,7 +247,7 @@ if (fs.existsSync(file)) {
   const { tracts } = JSON.parse(
     fs.readFileSync(new URL("../public/data/tracts.json", import.meta.url)),
   );
-  const t = tracts.find((t) => t.geoid === "12095017703");
+  const t = tracts.find((t) => t.geoid === "36061017800");
   test("community flyer has explicit placeholders, real referrals and no internal metrics or notes", () => {
     assert.equal(
       typeof m.communityFlyer,
@@ -270,12 +270,12 @@ if (fs.existsSync(file)) {
     ])
       assert.ok(f.text.includes(word));
     assert.ok(
-      f.text.includes("https://feedhopenow.org/find-help/food-finder/"),
+      f.text.includes("https://www.foodbanknyc.org/find-food/"),
     );
     for (const hidden of [
-      "43.7",
-      "11.4",
-      "17.025",
+      "29.9",
+      "11.1",
+      "23.2",
       "poverty",
       "PRIVATE INTERNAL NOTE",
       "Volunteer Secret",
@@ -302,14 +302,14 @@ test("an explicit GEOID in a missing-data question overrides the selected tract"
   const { tracts } = JSON.parse(
     fs.readFileSync(new URL("../public/data/tracts.json", import.meta.url)),
   );
-  const selected = tracts.find((t) => t.geoid === "12095017703");
+  const selected = tracts.find((t) => t.geoid === "36061017800");
   assert.ok(
     m
-      .answerDesk("What information is missing for tract 12117020901?", {
+      .answerDesk("What information is missing for tract 36047034000?", {
         tracts,
         selected,
       })
-      .text.includes("12117020901"),
+      .text.includes("36047034000"),
   );
 });
 
@@ -321,7 +321,7 @@ test("missing reasons fail closed with a meaningful validation message", async (
   assert.throws(() => m.needVote("confirm", undefined), /reason/i);
   assert.throws(
     () =>
-      m.replacementEvent("12095017703", "12095017600", undefined, { tracts }),
+      m.replacementEvent("36047034000", "36047105804", undefined, { tracts, distance: "dd" }),
     /reason/i,
   );
 });
@@ -331,7 +331,7 @@ test("decision brief surfaces need-hypothesis disagreement rather than hiding it
   const { tracts } = JSON.parse(
     fs.readFileSync(new URL("../public/data/tracts.json", import.meta.url)),
   );
-  const t = tracts.find((t) => t.geoid === "12095017703");
+  const t = tracts.find((t) => t.geoid === "36061017800");
   const events = [
     {
       id: "a",

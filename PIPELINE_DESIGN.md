@@ -1,3 +1,5 @@
+> Historical Central Florida delivery note. Current NYC-edition counts, metrics, and the East Harlem demo tract live in the root README.md, FINDINGS.md, MODEL_CARD.md, and TEST_RESULTS.md. Do not treat the Apopka / 490-tract figures below as this repository's current results.
+
 # Repeatable cleaning pipeline — proposed design
 
 Prepared 11/2026. Design approved and the repeatable cleaner is implemented in `clean.py`, `pipeline_data.py` and `pipeline_geography.py`. The app itself is not built. The design below remains deliberately conservative and config-driven.

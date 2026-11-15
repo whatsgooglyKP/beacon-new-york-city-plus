@@ -10,55 +10,55 @@
     "urban",
     "lila_sd_half_10"
   ],
-  "tracts_total": 490,
-  "tracts_modeled": 488,
-  "tracts_excluded": 2,
+  "tracts_total": 2327,
+  "tracts_modeled": 2231,
+  "tracts_excluded": 96,
   "cv_folds": 5,
-  "cv_r2": 0.5033119972339581,
-  "cv_mae_pp": 5.582646778437773,
-  "baseline_r2": -0.005142848143571799,
-  "baseline_mae_pp": 8.207555058703123,
+  "cv_r2": 0.6794253916220336,
+  "cv_mae_pp": 6.904520223021772,
+  "baseline_r2": -2.6810375910013562e-05,
+  "baseline_mae_pp": 12.891880664734513,
   "baseline": "Outer-training-fold mean SNAP rate",
   "fold_metrics": [
     {
       "fold": 0,
-      "train_tracts": 390,
-      "test_tracts": 98,
-      "mae_pp": 4.916790742912373,
-      "r2": 0.6333854982092149,
-      "tolerance_pp": 5.648216263324475
+      "train_tracts": 1784,
+      "test_tracts": 447,
+      "mae_pp": 7.185016142714591,
+      "r2": 0.6812772560986113,
+      "tolerance_pp": 6.848557222951872
     },
     {
       "fold": 1,
-      "train_tracts": 390,
-      "test_tracts": 98,
-      "mae_pp": 6.303568362643542,
-      "r2": 0.40763995718818036,
-      "tolerance_pp": 5.364280385521963
+      "train_tracts": 1785,
+      "test_tracts": 446,
+      "mae_pp": 6.5526039273201535,
+      "r2": 0.658492701999279,
+      "tolerance_pp": 7.006422721624046
     },
     {
       "fold": 2,
-      "train_tracts": 390,
-      "test_tracts": 98,
-      "mae_pp": 5.294879207512428,
-      "r2": 0.6128970673420446,
-      "tolerance_pp": 5.571937139483256
+      "train_tracts": 1785,
+      "test_tracts": 446,
+      "mae_pp": 7.190570215314101,
+      "r2": 0.6754565344105774,
+      "tolerance_pp": 6.84956440691595
     },
     {
       "fold": 3,
-      "train_tracts": 391,
-      "test_tracts": 97,
-      "mae_pp": 5.155083780776787,
-      "r2": 0.5359710701694896,
-      "tolerance_pp": 5.69195628438282
+      "train_tracts": 1785,
+      "test_tracts": 446,
+      "mae_pp": 6.603149950040188,
+      "r2": 0.7239100038241786,
+      "tolerance_pp": 6.962934531586351
     },
     {
       "fold": 4,
-      "train_tracts": 391,
-      "test_tracts": 97,
-      "mae_pp": 6.245310788263786,
-      "r2": 0.1840877748056139,
-      "tolerance_pp": 5.47402389678677
+      "train_tracts": 1785,
+      "test_tracts": 446,
+      "mae_pp": 6.990631965101685,
+      "r2": 0.6536510983873802,
+      "tolerance_pp": 6.880259661604932
     }
   ],
   "caveat": "Predicts expected SNAP participation among all households, not eligibility, food need or proven under-enrollment. Correlation is not causation. ACS 01/2020\u201312/2024 five-year estimates; verify with local outreach partners.",
@@ -70,9 +70,9 @@
     "scikit-learn": "1.9.1"
   },
   "label_counts": {
-    "likely under-enrolled": 4,
-    "unavailable": 2,
-    "uncertain": 484
+    "likely under-enrolled": 15,
+    "unavailable": 96,
+    "uncertain": 2216
   },
-  "input_sha256": "cda498d3d20de1a30c822ada1c501cf3118c0d5e7e016c2fa75f1fb24f54fac3"
+  "input_sha256": "c6a6f2ed1965ebdc1df722d04dfcb381e013520558549dafdc80b7ffbea889fe"
 }

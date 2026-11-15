@@ -36,8 +36,8 @@ export function AskDesk({
       </p>
       <div className="desk-prompts">
         {[
-          "Which Apopka tracts are flagged?",
-          "Why was 17703 flagged?",
+          "Which Coney Island-Sea Gate tracts are flagged?",
+          "Why was 36061017800 flagged?",
           "What information are you missing for this tract?",
           "What resources exist near me?",
         ].map((q) => (
@@ -94,7 +94,7 @@ export function AskDesk({
             value={question}
             onChange={(e) => setQuestion(e.target.value)}
             maxLength={400}
-            placeholder="Why was 17703 flagged?"
+            placeholder="Why was 36061017800 flagged?"
           />
         </label>
         <button className="small-button" disabled={!question.trim()}>

@@ -1,14 +1,27 @@
-# BEACON Food Access Action Board v3
+# BEACON Food Access Action Board — New York City edition
 
-Neighborhood Action Desk for DevFest Florida 2026, DataKind Beacon challenge.
-This repository publishes the **current v4 app build** under the requested **v3 project name**.
-Previous project: https://github.com/whatsgooglyKP/BEACON-FAAB.v1 (unchanged).
+Neighborhood Action Desk for **New York City’s five boroughs** (Bronx, Brooklyn, Manhattan, Queens, Staten Island).
+
+This repository is a new, standalone project seeded from
+[BEACON-FAAB.v3](https://github.com/whatsgooglyKP/BEACON-FAAB.v3). That original
+Central Florida repository is unchanged. The DataKind source snapshots already
+included New York City and Salt Lake City; this edition keeps **only the NYC
+five-borough records**.
+
+Built as a solo project with Grok Bot (disclosed AI assistance).
 
 ## What it does / who it helps
-Helps Central Florida food-access organizers compare 490 Census tracts, inspect
-plain-English evidence cards, and shortlist places for local follow-up. Friendly
-place names label actual tract polygons; they are not always official neighborhoods.
+Helps New York City food-access organizers compare **2,327 Census tracts**, inspect
+plain-English evidence cards, and shortlist places for local follow-up. Place names
+come from official NYC Neighborhood Tabulation Areas (NTAs); they are planning
+geographies, not always a residential neighborhood identity.
 The SNAP comparison is one supporting signal, not a measurement of food need.
+
+Because NYC is dense with SNAP-authorized retailers, the USDA low-income/low-access
+(LILA) screen is sparse here (7 straight-line LILA tracts; 2 high-poverty LILA
+candidates). The more useful shortlist from this edition is the SNAP enrollment-gap
+model, which flags **15 of 2,327 tracts** as likely under-enrolled relative to local
+conditions.
 
 ## Run the app
 **New here? Follow [RUN_LOCALLY.md](RUN_LOCALLY.md) for step-by-step setup, with a Windows PowerShell section first.** On Windows PowerShell, the commands below are the same; run `cd app` and then `npm install` and `npm start` on separate lines.
@@ -20,7 +33,7 @@ needed to launch the app.
 ```bash
 cd app
 npm install && npm start
-# Open http://localhost:5173
+# Open http://localhost:5173/?tract=36061017800  (East Harlem example)
 ```
 
 ```bash
@@ -29,7 +42,7 @@ npm test       # builds and runs app tests
 npm run build  # generates app/dist
 ```
 
-See `app/README.md`, `app/DEMO_SCRIPT.md`, and `app/V4_DELIVERY.md` for the demo.
+See `app/README.md` and `app/DEMO_SCRIPT.md` for the demo.
 
 ## Pipeline and model
 Run these commands from the repository root:
@@ -49,30 +62,45 @@ tests require the omitted raw snapshots. `audited_baseline/` contains regression
 fixtures, not a second independent source. See `PIPELINE_README.md`,
 `PIPELINE_DESIGN.md`, `VALIDATION.md`, and `MODEL_CARD.md`.
 
+## Measured model results (NYC, not invented)
+Ridge regression, 5-fold out-of-fold validation, on 2,231 of 2,327 tracts
+(96 excluded for missing SNAP rate / non-household tracts):
+
+| Metric | Ridge OOF | Naive mean OOF |
+|---|---:|---:|
+| MAE (percentage points) | 6.90 | 12.89 |
+| R² (pooled OOF) | 0.679 | 0.000 |
+
+Flags **15 of 2,327** tracts as likely under-enrolled under the documented
+uncertainty rule. Example: East Harlem (North) tract `36061017800` — actual SNAP
+13.3% vs expected 32.9%. See `MODEL_CARD.md` and `FINDINGS.md`.
+
 ## Data sources and restoring inputs
 Source snapshots: November 2026; data vintages differ. Source collection:
 https://drive.google.com/drive/folders/1zuwSZjkK3gcvEzNFPJ8THFRw9ulCgA-p
 
 Restore `labor.zip`, `income.zip`, `snap.zip`, `grocery.zip`, `poverty.zip`,
-`population.zip`, and `retailers.csv` into `raw/` from that collection. Archives
-and the large retailer source are intentionally omitted. Small non-archive
-supporting sources are included. Exact source hashes and accepted schemas are in
+`population.zip`, and `retailers.csv` into `raw/` from that collection. Those ACS
+and SRAM archives already contain the three DataKind regions; the pipeline now
+filters to the NYC five-borough allowlist. Archives and the large retailer source
+are intentionally omitted from git. Small non-archive supporting sources, including
+`small_business_ny.pdf`, are included. Exact source hashes and accepted schemas are in
 `output/input_manifest.json` and `pipeline_config.json`; do not substitute newer
 data without reviewing the config and provenance.
 
 Restore `geography/tracts.zip` from
-https://www2.census.gov/geo/tiger/TIGER2024/TRACT/tl_2024_12_tract.zip
+https://www2.census.gov/geo/tiger/TIGER2024/TRACT/tl_2024_36_tract.zip
 and `geography/places.zip` from
-https://www2.census.gov/geo/tiger/TIGER2024/PLACE/tl_2024_12_place.zip .
-The included Orlando neighborhood snapshot comes from
-https://gis.orlando.gov/server/rest/services/Socrata_OpenData/OrlandoPoliticalBoundaries/MapServer/2 .
+https://www2.census.gov/geo/tiger/TIGER2024/PLACE/tl_2024_36_place.zip .
+The included `geography/nyc_2020_tract_nta.csv` is the official NYC Department of
+City Planning 2020 tract-to-NTA crosswalk (2,327 rows, one per NYC tract).
 USDA access definitions:
 https://www.ers.usda.gov/data-products/food-access-research-atlas/documentation/snap-authorized-retailer-access-map-reference-guide
 
 ## Limitations
 ACS tract estimates can have wide error bars. Access flags refer to SNAP-authorized
-retailers, not necessarily supermarkets. Place labels may be approximate. Inputs
-are aggregate area data, not household eligibility or individual outcomes.
+retailers, not necessarily supermarkets. NTA labels are planning geographies.
+Inputs are aggregate area data, not household eligibility or individual outcomes.
 The small ridge-regression model estimates expected SNAP participation from six
 non-SNAP factors, with out-of-fold comparisons and uncertainty screening. It does
 not predict a food-need percentage, prove under-enrollment, or establish causality;

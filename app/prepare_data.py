@@ -50,7 +50,7 @@ def main():
     DEST.mkdir(parents=True,exist_ok=True)
     with (SOURCE/"tract_clean.csv").open(newline="") as file:
         tracts=[{key:typed(key,value) for key,value in row.items()} for row in csv.DictReader(file)]
-    assert len(tracts)==490 and len({row["geoid"] for row in tracts})==490
+    assert len(tracts)==len({row["geoid"] for row in tracts}) and len(tracts)>0
     assert all(isinstance(row["geoid"],str) for row in tracts)
     gap = load_snap_gap(SOURCE, {row["geoid"] for row in tracts})
     (DEST/"snap_gap.json").write_text(json.dumps(gap,separators=(",",":"),allow_nan=False))

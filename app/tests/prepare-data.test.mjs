@@ -28,21 +28,21 @@ function copyOutput(transform) {
 test("SNAP check passes on the repo data", () => {
   const r = check(output);
   assert.equal(r.status, 0, r.stderr);
-  assert.match(r.stdout, /^OK 490/);
+  assert.match(r.stdout, /^OK 2327/);
 });
 
 test("SNAP check passes on a Windows (CRLF) checkout", () => {
   const dir = copyOutput((t) => t.replace(/\r?\n/g, "\r\n"));
   const r = check(dir);
   assert.equal(r.status, 0, r.stderr);
-  assert.match(r.stdout, /^OK 490/);
+  assert.match(r.stdout, /^OK 2327/);
 });
 
 test("changed data falls back with a warning instead of crashing", () => {
   const dir = copyOutput((t) => t + "\n");
   const r = check(dir);
   assert.equal(r.status, 0, r.stderr);
-  assert.match(r.stdout, /^STALE 490/);
+  assert.match(r.stdout, /^STALE 2327/);
   assert.match(r.stderr, /WARNING: SNAP model may be stale/);
 });
 
