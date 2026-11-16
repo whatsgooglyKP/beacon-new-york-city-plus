@@ -1,35 +1,33 @@
 # Beacon · Neighborhood Action Desk
 
-Prepared 11/2026. A hackathon prototype for Central Florida food-bank organizers. Open-data evidence, local review, and a defensible decision trail—not an autonomous route optimizer.
+Prepared 11/2026. A hackathon prototype for New York City food-access organizers. Open-data evidence, local review, and a defensible decision trail—not an autonomous route optimizer.
 
 ## v4: easier-to-read SNAP sign-ups (presentation only)
 
 The evidence card and decision brief now start with **SNAP sign-ups**, a plain-language badge, rounded households-in-100 comparison, why it matters, one plain reason and a short caution. **How we got this** stays closed by default and retains the original numeric/technical explanation. University-area cards also warn that student benefit rules may explain a difference. All uncertain labels remain “Not enough data to say”; none is changed into an “About as expected” claim.
 
-The model script, exact CSV/JSON outputs, flag rule, tract data, geometry, ranking and resident flyer are unchanged. Whole-number counts are display rounding only. Current packages: `beacon-action-desk-static-v4.zip` and `beacon-action-desk-source-v4.zip`. Current samples: `exports/apopka-17703-snap-gap-v4-brief.html/.pdf` and `screenshots/apopka-snap-gap-v4-card.png`, `screenshots/apopka-snap-gap-v4-brief.png`. These are genuine PDF/file rasters, not live-browser screenshots. The brief PDF shows the plain default view; expand the HTML’s **How we got this** to inspect the technical details. See `V4_DELIVERY.md`.
+The model script, exact CSV/JSON outputs, flag rule, tract data and geometry are unchanged. Whole-number counts are display rounding only. Generate a decision brief from the desk for the East Harlem (North) demo tract `36061017800`. See the root `README.md` and `MODEL_CARD.md` for current NYC counts.
 
 ## v3: only the SNAP-gap model added
 
-Each organizer evidence card and decision brief now includes held-out expected SNAP participation, actual estimate/MOE, actual-minus-expected gap, a conservative label and three coefficient-based associations. The audited tract data, geometry, map coloring and shortlist order are unchanged. Resident flyers contain no model scores. No clustering, GenAI, reinforcement learning, automatic dispatch or new external services.
+Each organizer evidence card and decision brief includes held-out expected SNAP participation, actual estimate/MOE, actual-minus-expected gap, a conservative label and three coefficient-based associations. Resident flyers contain no model scores. No clustering, GenAI, reinforcement learning, automatic dispatch or new external services.
 
-- Five-fold OOF ridge (alpha 10, seed 42); 488 modeled tracts, two unavailable.
-- OOF MAE **5.5826 pp** vs naive mean **8.2076 pp**; R² **0.5033** vs **−0.0051**.
-- Four “likely under-enrolled” **outreach hypotheses**, 484 uncertain. This does NOT identify eligible-but-not-enrolled households.
-- Apopka 12095017703: actual **21.5% ±7.5 pp**, expected **35.5%**, gap **−14.0 pp**. See `../MODEL_CARD.md` for rule, features, limitations and versions.
-- Reproduce model after cleaning: from `beacon-cfl/`, create a Python 3.13 venv if needed, `python3 -m venv .venv`, `.venv/bin/python -m pip install -r requirements-model.lock.txt`, then `.venv/bin/python snap_gap_model.py`. Run `.venv/bin/python -m unittest discover -s tests -p test_snap_gap.py -v` for five model contracts. This model command is a documented separate stage; it is not silently run by `clean.py`.
-- `npm start`/build uses the packaged separate `snap_gap.csv` + metadata snapshot; model training is not needed for the demo. A mismatched input hash or partial join blocks sync rather than displaying stale predictions. If the cleaner updates tract data, rerun the model before sync/build.
-- Handoff: `beacon-action-desk-static-v3.zip` (unzip + HTTP serve) and `beacon-action-desk-source-v3.zip` (app, model, tests, lockfiles, minimal audited snapshots). The source ZIP omits raw data/the full cleaner; those remain in the separate original analysis bundle.
-- `exports/apopka-17703-snap-gap-v3-brief.pdf` is a real one-page sample; `screenshots/apopka-snap-gap-v3-brief.png` is its genuine PDF raster, not a live-browser screenshot.
+- Five-fold OOF ridge (alpha 10, seed 42); 2,231 of 2,327 tracts modeled, 96 excluded. See `../MODEL_CARD.md`.
+- OOF MAE **6.90 pp** vs naive mean **12.89 pp**; R² **0.68**.
+- Fifteen “likely under-enrolled” **outreach hypotheses** of 2,327 tracts (plus 96 unavailable, 2,216 uncertain). This does NOT identify eligible-but-not-enrolled households.
+- East Harlem (North) `36061017800`: actual **13.3% ±6.1 pp**, expected **32.9%**, gap **−19.6 pp**.
+- Reproduce the model after cleaning from the repository root: `python3 -m venv .venv`, `.venv/bin/python -m pip install -r requirements-model.lock.txt`, then `.venv/bin/python snap_gap_model.py`. This model command is a documented separate stage; it is not silently run by `clean.py`.
+- `npm start`/build uses the packaged `snap_gap.csv` + metadata snapshot; model training is not needed for the demo.
 
 ## v2 additions (retained)
 
-- **Ask the Desk:** deterministic natural-language Q&A for flagged Apopka tracts, individual evidence, missing information and official resource referrals. Every answer carries its active lens, sources and limitations; no LLM/API keys or invented pantry locations.
+- **Ask the Desk:** deterministic natural-language Q&A for flagged New York City tracts, individual evidence, missing information and official resource referrals. Every answer carries its sources and limitations; no LLM/API keys or invented pantry locations.
 - **Human recommendation controls:** reason-required replacement, independent confirm/challenge of the screening hypothesis, preserved reviewer disagreement and planning-only manual overrides. The evidence-screening counts never change with local decisions.
 - **Editable/deactivatable observations:** own-alias amendments and withdrawal reasons are append-only. Current views and briefs use active amended notes; full history remains inspectable. Aliases are not authentication.
 - **Community flyer/message:** separate resident-facing printable HTML and copyable text, no internal scores/staff notes, explicit organizer-to-fill placeholders and verification warnings. No automatic sending or posting. Official food resource: https://www.foodbanknyc.org/find-food/ — call ahead; no food-bank warehouse pickup is implied.
-- **Source handoff:** `beacon-action-desk-source-v2.zip` contains the app source, tests, lockfile and the six audited output snapshots needed by `prepare_data.py`. Unzip, `cd beacon-cfl/app`, `npm ci` once, then `npm start`. `npm test` rebuilds and runs all tests. No node_modules, credentials or browser notes are bundled. The large cleaner/raw-data bundle remains separate.
+- **Source handoff:** from this repository, `cd app`, `npm ci` once, then `npm start`. `npm test` rebuilds and runs all tests.
 
-Community draft examples: `exports/apopka-community-flyer-v2-draft.html`, `.txt`, `.pdf`; `screenshots/community-flyer-v2.png` is a genuine one-page PDF raster, not a browser screenshot. Public-directory examples are available in the static build at `./examples/`.
+Generate a community flyer or decision brief from the desk. The East Harlem (North) demo tract is `36061017800`.
 
 No distribution license for original app work or Beacon artwork is invented here; confirm reuse terms before public release. No authenticated cross-device backend, current pantry catalog or operational dispatch is implied.
 
@@ -39,7 +37,7 @@ Food bank organizers must decide where to place the next mobile pantry or distri
 
 ## Run locally
 
-Dependencies are installed on this box. From `/workspace/beacon-cfl/app/`, one command:
+From the `app/` directory of this repository, one command:
 
 ```bash
 npm start
@@ -58,8 +56,8 @@ Then open http://localhost:5174/. `dist/` is self-contained, with relative asset
 
 ## What works
 
-- Clickable/pannable/zoomable offline Leaflet map of all 2,327 tracts, colored by the poverty estimate among selected LILA/uncertainty-lens tracts. This is an explicitly defined screening score, not a model of hunger or unmet demand.
-- Default sorted shortlist of 68 high-poverty + straight-line LILA candidates; 97 under driving. Conservative poverty-lower-bound mode yields 7 straight-line or 14 driving candidates. County/search filters and reason-required manual reordering preserve the evidence values.
+- Clickable/pannable/zoomable offline Leaflet map of all 2,327 New York City tracts, colored by the poverty estimate among selected LILA/uncertainty-lens tracts. This is an explicitly defined screening view, not a model of hunger or unmet demand.
+- Default Neighborhood shortlist of **15** SNAP-gap flags (reported vs predicted SNAP share) under the same MOE quality rule, ranked by shortfall. Borough/search filters and reason-required manual reordering preserve the evidence values. This is a list of places to check, not proof.
 - Friendly place/neighborhood labels and mapping confidence. Every tract ID stays visible. The app does not equate a tract, CDP, city and neighborhood.
 - East Harlem (North) tract 36061017800: poverty 29.9% ±11.1 pp; SNAP 13.3% ±6.1 pp versus expected 32.9%. Not a USDA LILA tract. Actual sample size is **not provided**. The app correctly avoids claiming a confirmed small sample.
 - Plain-English evidence, 90% interval, definition/vintage/transportation limitations, and links to actual sources. Sources are mixed-vintage, not current service data.
@@ -87,7 +85,7 @@ npm test
 
 This builds the actual app, then runs model/data contracts and a real production-bundle workflow in a virtual DOM: approval → demo note → owner assignment → second-reviewer rejection → visible disagreement → exported brief preview. This is not a real-browser visual/layout test. See TEST_RESULTS.md.
 
-`exports/apopka-17703-sample-brief.html` and `.pdf` use real indicators with clearly labelled sample user inputs. `screenshots/exported-brief.png` is a raster rendering of that genuine one-page PDF. Main-view/evidence live-browser screenshots are still pending browser delegation; this executor has no permitted browser-interaction child. See screenshots/CAPTURE_NOTES.md. No browser screenshots are fabricated.
+Export a decision brief from the desk for any NYC tract, including East Harlem (North) `36061017800`. Sample inputs in a brief are clearly labelled. See screenshots/CAPTURE_NOTES.md if present. No browser screenshots are fabricated.
 
 ## What is deliberately not production-ready
 

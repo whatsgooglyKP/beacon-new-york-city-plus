@@ -318,7 +318,7 @@ def build_tables(P, O, cfg):
             source_url="https://drive.google.com/file/d/"
             + SOURCES["mortgage"]
             + "/view",
-            geography="tract; Central Florida, NYC five boroughs, and Salt Lake County in the source file",
+            geography="tract; multi-region source file, NYC five boroughs in this edition",
             vintage="Activity 01/2025–12/2025 (README)",
             actual_rows_all_regions=len(raw),
             core_rows=len(d),
@@ -328,7 +328,7 @@ def build_tables(P, O, cfg):
             duplicate_geoids=int(d.geoid.duplicated().sum()),
             county_values="; ".join(sorted(d.area.astype(str).unique())),
             special_values="No missing core source cells",
-            notes=f"denial_rate is 0–1 fraction. Core has {len(d)} source rows in the NYC five boroughs (source file also has Central Florida and Salt Lake County). Absent tracts are unknown, not zero loans. Source README says 538 ungeocoded applications excluded. Not used in food ranking.",
+            notes=f"denial_rate is 0–1 fraction. Core has {len(d)} source rows in the NYC five boroughs (the source file also includes other regions). Absent tracts are unknown, not zero loans. Source README says 538 ungeocoded applications excluded. Not used in food ranking.",
         )
     )
     # PDF records, deliberately segregated from food indicators.
@@ -903,7 +903,7 @@ def build_inventories(P, O, cfg):
             vintage="Activity 01/2025–12/2025 per README",
             geoid_format="11-digit FIPS; county_fips 5-digit",
             county_counts=json.dumps(m.groupby("area").size().to_dict()),
-            notes="Source file covers Central Florida, NYC, and Salt Lake County; core keeps NYC five boroughs only. Denial rate is FRACTION 0–1. Converted separate hmda_denial_rate_pct to 0–100. Absent core tracts are unknown, not zero. README reports 538 ungeocoded applications excluded. Not a food-need input.",
+            notes="Source file is multi-region; this edition keeps NYC five boroughs only. Denial rate is FRACTION 0–1. Converted separate hmda_denial_rate_pct to 0–100. Absent core tracts are unknown, not zero. README reports 538 ungeocoded applications excluded. Not a food-need input.",
         )
     )
     inv.append(

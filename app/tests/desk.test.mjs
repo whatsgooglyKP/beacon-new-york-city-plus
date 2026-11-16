@@ -2,13 +2,22 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
 const file = new URL("../src/desk.js", import.meta.url);
+
+function withSnapGap(tracts) {
+  const { rows } = JSON.parse(
+    fs.readFileSync(new URL("../public/data/snap_gap.json", import.meta.url)),
+  );
+  const byId = new Map(rows.map((r) => [r.geoid, r]));
+  return tracts.map((t) => ({ ...t, snap_gap: byId.get(t.geoid) }));
+}
 test("v2 deterministic desk module exists", () =>
   assert.ok(fs.existsSync(file), "Ask the Desk is not implemented"));
 if (fs.existsSync(file)) {
   const m = await import("../src/desk.js");
-  const { tracts } = JSON.parse(
+  const { tracts: rawTracts } = JSON.parse(
     fs.readFileSync(new URL("../public/data/tracts.json", import.meta.url)),
   );
+  const tracts = withSnapGap(rawTracts);
   const selected = tracts.find((t) => t.geoid === "36061017800");
   test("Ask explains exact short tract ID and uncertainty with sources", () => {
     const a = m.answerDesk("Why was 36061017800 flagged?", {
@@ -19,26 +28,24 @@ if (fs.existsSync(file)) {
     assert.ok(a.text.includes("29.9%"));
     assert.ok(a.text.includes("11.1"));
     assert.ok(a.text.includes("36061017800"));
+    assert.ok(a.text.includes("included"));
     assert.ok(a.sources.length);
     assert.ok(a.limitations.includes("sample size"));
   });
-  test("Ask lists every eligible Coney Island tract and current lens", () => {
-    const a = m.answerDesk("Which Coney Island-Sea Gate tracts are flagged?", {
+  test("Ask lists every flagged Flushing-Willets Point tract", () => {
+    const a = m.answerDesk("Which Flushing-Willets Point tracts are flagged?", {
       tracts,
       selected,
       distance: "dd",
     });
-    assert.ok(a.rows.length >= 1);
-    assert.ok(a.rows.some((t) => t.official_neighborhood === "Coney Island-Sea Gate"));
+    assert.equal(a.rows.length, 3);
     assert.ok(
-      a.rows.every(
-        (t) =>
-          /Coney Island/i.test(t.official_neighborhood || "") &&
-          t.lila_dd_half_10 === 1 &&
-          t.poverty_pct >= 23.2,
-      ),
+      a.rows.every((t) => t.official_neighborhood === "Flushing-Willets Point"),
     );
-    assert.ok(a.text.includes("driving"));
+    assert.ok(
+      a.rows.every((t) => t.snap_gap?.label === "likely under-enrolled"),
+    );
+    assert.ok(a.text.includes("places to check"));
     assert.ok(a.sources.length);
   });
   test("Ask missing information never invents transportation or pantry capacity", () => {
@@ -80,11 +87,12 @@ if (fs.existsSync(file)) {
 
 {
   const m = await import("../src/desk.js");
-  const { tracts } = JSON.parse(
+  const { tracts: rawTracts2 } = JSON.parse(
     fs.readFileSync(new URL("../public/data/tracts.json", import.meta.url)),
   );
+  const tracts = withSnapGap(rawTracts2);
   const d = await import("../src/domain.js");
-  const source = "36047034000",
+  const source = "36081086100",
     target = "36047105804";
   test("replacement requires valid different IDs and a reason, preserves baseline and records overrides", () => {
     assert.equal(

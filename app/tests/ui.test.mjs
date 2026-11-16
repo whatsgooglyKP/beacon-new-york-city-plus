@@ -87,7 +87,9 @@ test("real built app supports approval, notes, assignment, disagreement and brie
   };
   await until(() => button("Approve to verify"));
   assert.ok(w.document.body.textContent.includes("29.9"));
-  assert.equal(w.document.querySelectorAll(".tract-row").length, 0);
+  assert.equal(w.document.querySelectorAll(".tract-row").length, 15);
+  assert.ok(w.document.body.textContent.includes("East Harlem"));
+  assert.ok(!w.document.body.textContent.includes("Not in the SNAP-gap shortlist"));
   const gapCard = w.document.querySelector(".snap-gap-card");
   assert.ok(gapCard, "SNAP gap section is visible on the evidence card");
   assert.match(gapCard.textContent, /SNAP sign-ups/);

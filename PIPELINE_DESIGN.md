@@ -1,4 +1,4 @@
-> Historical Central Florida delivery note. Current NYC-edition counts, metrics, and the East Harlem demo tract live in the root README.md, FINDINGS.md, MODEL_CARD.md, and TEST_RESULTS.md. Do not treat the Apopka / 490-tract figures below as this repository's current results.
+> Current NYC-edition counts, metrics, and the East Harlem demo tract live in the root README.md, FINDINGS.md, MODEL_CARD.md, and TEST_RESULTS.md.
 
 # Repeatable cleaning pipeline — proposed design
 
@@ -32,12 +32,12 @@ The command is implemented and tested. `pipeline_config.json` contains the concr
 
 ## Validation before acceptance
 
-1. GEOID tests: `1400000US12095016700` → `12095016700`; full code unchanged; documented numeric leading-zero case restored; `167.00` + Orange county → `12095016700`; decimal tract without county fails; ZIP/county keys are rejected as tract IDs; no float-based key conversion.
+1. GEOID tests: `1400000US36061017800` → `36061017800`; full code unchanged; documented numeric leading-zero case restored; `178.00` + New York County → `36061017800`; decimal tract without county fails; ZIP/county keys are rejected as tract IDs; no float-based key conversion.
 2. Sentinels/censoring: every observed code goes to null + reason; zero remains zero; `250,000+` preserves lower bound and never becomes an exact estimate; true negative-valued metrics are not discarded automatically.
 3. Units: explicit 0.42 fraction → 42%; a declared 0.42 percent remains 0.42%; ACS MOE remains in pp; no scaling on counts; family income does not overwrite household income.
 4. Duplicate tests: identical observations removed and counted; conflicts quarantined; no row multiplication in joins.
-5. Golden batch: 490 unique core tract keys, county counts 75/267/59/89; two incomplete core rows; 118 SD and 157 DD LILA flags; 39 changed distance-definition flags; 68 nominal high-poverty LILA candidates at Q75 17.025%; 1,695 separate retailer points; source-missing mortgage rows stay null.
-6. Geography tests: 490 mapping rows; no assertion that a Census place is an official neighborhood; all local-neighborhood labels require >=50% area overlap; low-confidence/no-overlap labels routed to review; CRS and vintage saved.
+5. Golden batch: 2,327 unique core tract keys across the five boroughs; SNAP-gap model flags 15 likely under-enrolled tracts under the documented quality rule; source-missing mortgage rows stay null. See TEST_RESULTS.md for the measured counts.
+6. Geography tests: 2,327 mapping rows with official NYC NTA labels; no assertion that a Census place is an official neighborhood; all local-neighborhood labels require >=50% area overlap; low-confidence/no-overlap labels routed to review; CRS and vintage saved.
 7. Robustness: fixed-cutoff poverty lower-MOE check; threshold/distance toggles; no transportation rate invented; no quantified unmet demand without service data.
 8. Idempotence: rerunning the same inputs/config yields the same tables, input manifest, definitions and event counts (excluding a separately stored run timestamp). Test using a temporary output directory.
 

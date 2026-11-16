@@ -287,7 +287,7 @@ function App() {
     [distance, setDistance] = useState("sd"),
     [conservative, setConservative] = useState(false),
     [query, setQuery] = useState(""),
-    [county, setCounty] = useState("All counties"),
+    [county, setCounty] = useState("All boroughs"),
     [reviewer, setReviewer] = useState("Organizer"),
     [modal, setModal] = useState(null),
     [reason, setReason] = useState(""),
@@ -373,8 +373,8 @@ function App() {
   );
   const visible = ranked.filter(
     (t) =>
-      (county === "All counties" || t.county === county) &&
-      `${t.neighborhood_label} ${t.geoid} ${t.tract_number}`
+      (county === "All boroughs" || t.borough === county) &&
+      `${t.neighborhood_label} ${t.official_neighborhood} ${t.borough} ${t.geoid} ${t.tract_number}`
         .toLowerCase()
         .includes(query.toLowerCase()),
   );
@@ -619,10 +619,7 @@ function App() {
                   {allCandidates.length}
                   <small>areas to investigate</small>
                 </strong>
-                <span>
-                  {distance === "sd" ? "Straight-line" : "Driving"} LILA + high
-                  poverty
-                </span>
+                <span>SNAP shortfall vs the model — places to check</span>
               </div>
             </div>
             <div className="metric-card">
@@ -634,7 +631,7 @@ function App() {
                   {robustCount}
                   <small>robust to uncertainty</small>
                 </strong>
-                <span>Poverty lower bound stays above Q75</span>
+                <span>Same MOE quality rule that flags the 15</span>
               </div>
             </div>
             <div className="metric-card">
@@ -720,19 +717,19 @@ function App() {
               </div>
               <div className="list-filters">
                 <select
-                  aria-label="Filter county"
+                  aria-label="Filter borough"
                   value={county}
                   onChange={(e) => setCounty(e.target.value)}
                 >
-                  <option>All counties</option>
-                  {["Lake", "Orange", "Osceola", "Seminole"].map((v) => (
+                  <option>All boroughs</option>
+                  {["Bronx", "Brooklyn", "Manhattan", "Queens", "Staten Island"].map((v) => (
                     <option key={v}>{v}</option>
                   ))}
                 </select>
                 <span>
                   {workspace.order.length
                     ? "Manual planning order"
-                    : "Highest poverty first"}
+                    : "Largest SNAP shortfall first"}
                 </span>
               </div>
               <div className="shortlist-rows">
@@ -753,7 +750,7 @@ function App() {
                         <span className="tract-label">
                           <strong>{displayName(t)}</strong>
                           <small>
-                            {t.county} Co. · tract {t.tract_number}
+                            {t.borough} · tract {t.tract_number}
                           </small>
                           <span className="row-status">
                             {s.conflict ? (
@@ -814,9 +811,8 @@ function App() {
               <footer className="queue-footer">
                 <Info size={14} />
                 <span>
-                  {conservative
-                    ? "Poverty lower 90% bound ≥17.0%. Descriptive check, not a significance test."
-                    : "Flags identify areas to investigate—not confirmed unmet food need."}
+                  Flags identify areas to investigate—not confirmed unmet food
+                  need.
                 </span>
               </footer>
             </section>
@@ -909,8 +905,8 @@ function App() {
                   <div className="notice compact">
                     <Info size={15} />
                     <span>
-                      Not in the shortlist under the active lens. Its underlying
-                      evidence is still shown.
+                      Not in the SNAP-gap shortlist. Its underlying evidence is
+                      still shown.
                     </span>
                   </div>
                 )}
@@ -1517,19 +1513,20 @@ function App() {
       {modal === "method" && (
         <Modal
           title="A visible rule, not a black-box need score"
-          subtitle="Default ranking is poverty percentage among LILA + high-poverty tracts."
+          subtitle="Default ranking is the SNAP-gap shortfall (reported vs predicted SNAP share)."
           onClose={() => setModal(null)}
         >
           <p>
-            Shortlist = selected USDA LILA definition at ½ mile urban / 10 miles
-            rural AND poverty ≥{Q75.toFixed(1)}% (Q75 across available core
-            tracts). Incomplete or special group-quarters/small-denominator rows
-            are excluded.
+            Shortlist = tracts the SNAP-gap model labels likely under-enrolled:
+            the reported SNAP share is below the predicted share by more than
+            the SNAP MOE plus the model-error allowance, with the same quality
+            rule that flags 15 of 2,327 tracts. This is a list of places to
+            check, not proof of unmet need.
           </p>
           <p>
-            Conservative mode substitutes the poverty lower 90% bound for the
-            estimate. It is a descriptive sensitivity check, not a formal
-            significance test.
+            The straight-line / driving and conservative controls still change
+            how access and poverty uncertainty are shown on the evidence card
+            and map. They do not add or remove tracts from this shortlist.
           </p>
           <p>
             The map colors the poverty estimate only where the selected LILA

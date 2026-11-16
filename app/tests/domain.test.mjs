@@ -6,28 +6,29 @@ test("approved domain model exists", () =>
   assert.ok(exists, "screening/review/export model is not implemented"));
 if (exists) {
   const m = await import("../src/domain.js");
-  const { tracts } = JSON.parse(
+  const { tracts: rawTracts } = JSON.parse(
     fs.readFileSync(new URL("../public/data/tracts.json", import.meta.url)),
   );
-  test("real baseline has 2327 tracts and 0 default SD LILA candidates after quality filters", () => {
+  const { rows: gapRows } = JSON.parse(
+    fs.readFileSync(new URL("../public/data/snap_gap.json", import.meta.url)),
+  );
+  const gapById = new Map(gapRows.map((r) => [r.geoid, r]));
+  const tracts = rawTracts.map((t) => ({ ...t, snap_gap: gapById.get(t.geoid) }));
+  test("real baseline has 2327 tracts and 15 SNAP-gap shortlist flags", () => {
     assert.equal(tracts.length, 2327);
-    // NYC is dense: the two high-poverty SD LILA tracts fail completeness / group-quarters filters.
-    assert.equal(m.candidates(tracts, "sd", false).length, 0);
+    const rows = m.candidates(tracts, "sd", false);
+    assert.equal(rows.length, 15);
+    assert.ok(rows.every((t) => t.snap_gap?.label === "likely under-enrolled"));
+    assert.equal(rows[0].geoid, "36081086100"); // largest shortfall: East Flushing
+    assert.ok(rows.some((t) => t.geoid === "36061017800")); // East Harlem North
+    // ranked most-negative gap first
+    for (let i = 1; i < rows.length; i++)
+      assert.ok(m.gapPp(rows[i - 1]) <= m.gapPp(rows[i]));
   });
-  test("conservative mode uses poverty lower90 and retains 0 SD candidates", () =>
-    assert.equal(m.candidates(tracts, "sd", true).length, 0));
-  test("distance selection uses actual corresponding LILA fields and quality filters", () => {
-    const expected = tracts.filter(
-      (t) =>
-        t.lila_dd_half_10 === 1 &&
-        t.poverty_pct != null &&
-        t.poverty_pct >= m.Q75 &&
-        t.core_completeness === 1 &&
-        !t.small_denominator_proxy &&
-        t.group_quarters_flag !== 1,
-    );
-    assert.equal(m.candidates(tracts, "dd", false).length, expected.length);
-    assert.equal(expected.length, 4);
+  test("distance and conservative controls do not change the SNAP-gap shortlist", () => {
+    assert.equal(m.candidates(tracts, "sd", true).length, 15);
+    assert.equal(m.candidates(tracts, "dd", false).length, 15);
+    assert.equal(m.candidates(tracts, "dd", true).length, 15);
   });
   test("East Harlem evidence is exact and sample size is not invented", () => {
     const t = tracts.find((x) => x.geoid === "36061017800");

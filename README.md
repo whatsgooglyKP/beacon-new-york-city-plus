@@ -3,10 +3,9 @@
 Neighborhood Action Desk for **New York City’s five boroughs** (Bronx, Brooklyn, Manhattan, Queens, Staten Island).
 
 This repository is a new, standalone project seeded from
-[BEACON-FAAB.v3](https://github.com/whatsgooglyKP/BEACON-FAAB.v3). That original
-Central Florida repository is unchanged. The DataKind source snapshots already
-included New York City and Salt Lake City; this edition keeps **only the NYC
-five-borough records**.
+[BEACON-FAAB.v3](https://github.com/whatsgooglyKP/BEACON-FAAB.v3) (built for
+DevFest Florida 2026). That original repository is unchanged. This edition
+keeps **only the New York City five-borough records**.
 
 Built as a solo project with Grok Bot (disclosed AI assistance).
 
@@ -18,10 +17,10 @@ geographies, not always a residential neighborhood identity.
 The SNAP comparison is one supporting signal, not a measurement of food need.
 
 Because NYC is dense with SNAP-authorized retailers, the USDA low-income/low-access
-(LILA) screen is sparse here (7 straight-line LILA tracts; 2 high-poverty LILA
-candidates). The more useful shortlist from this edition is the SNAP enrollment-gap
-model, which flags **15 of 2,327 tracts** as likely under-enrolled relative to local
-conditions.
+(LILA) screen is sparse here and is not used as the Neighborhood shortlist. The
+app shortlist is the SNAP enrollment-gap model, which flags **15 of 2,327 tracts**
+as likely under-enrolled relative to local conditions — a list of places to check,
+not proof of unmet need. East Harlem (North) tract `36061017800` is on that list.
 
 ## Run the app
 **New here? Follow [RUN_LOCALLY.md](RUN_LOCALLY.md) for step-by-step setup, with a Windows PowerShell section first.** On Windows PowerShell, the commands below are the same; run `cd app` and then `npm install` and `npm start` on separate lines.

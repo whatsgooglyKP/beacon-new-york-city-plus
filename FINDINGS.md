@@ -1,15 +1,14 @@
 # New York City food-access data findings
 
 Prepared 11/2026 for the BEACON NYC edition (`beacon-new-york-city-plus`).
-Seeded from the Central Florida BEACON-FAAB.v3 methodology; that original
-repository was left unchanged. Counts below were measured from the DataKind
-source snapshots and the rerun pipeline. None are invented.
+Seeded from the BEACON-FAAB.v3 methodology; that original repository was left
+unchanged. Counts below were measured from the DataKind source snapshots and the
+rerun pipeline. None are invented.
 
 ## Scope
 The five ACS 5-year 2024 archives contain 3,085 actual tract records across the
-three DataKind target regions (Central Florida, New York City, and Salt Lake
-County), plus a descriptive header row. This edition keeps **only New York City’s
-five boroughs**:
+multi-region DataKind source snapshots, plus a descriptive header row. This edition
+keeps **only New York City’s five boroughs**:
 
 | Borough (county) | FIPS | ACS / TIGER tracts |
 |---|---|---:|

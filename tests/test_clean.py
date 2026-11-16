@@ -12,12 +12,12 @@ class CleanerContracts(unittest.TestCase):
 
     def test_geoid_normalization(self):
         f = self.clean.normalize_geoid
-        self.assertEqual(f("1400000US12095016700"), "12095016700")
-        self.assertEqual(f("12095016700"), "12095016700")
+        self.assertEqual(f("1400000US36061017800"), "36061017800")
+        self.assertEqual(f("36061017800"), "36061017800")
         self.assertEqual(f("1001020100"), "01001020100")
-        self.assertEqual(f("167.00", state="12", county="095"), "12095016700")
-        self.assertEqual(f("12095016700.0"), "12095016700")
-        for bad in ["167.00", "32801", "12095", "1.2095e10", "120950167001"]:
+        self.assertEqual(f("178.00", state="36", county="061"), "36061017800")
+        self.assertEqual(f("36061017800.0"), "36061017800")
+        for bad in ["178.00", "10029", "36061", "1.3606e10", "360610178001"]:
             with self.assertRaises(ValueError):
                 f(bad)
 
@@ -45,7 +45,7 @@ class CleanerContracts(unittest.TestCase):
     def test_duplicate_conflicts(self):
         import pandas as pd
 
-        frame = pd.DataFrame({"geoid": ["12095016700"] * 2, "value": [3, 3]})
+        frame = pd.DataFrame({"geoid": ["36061017800"] * 2, "value": [3, 3]})
         result, removed = self.clean.deduplicate(frame)
         self.assertEqual((len(result), removed), (1, 1))
         frame.loc[1, "value"] = 4
@@ -58,7 +58,7 @@ class CleanerContracts(unittest.TestCase):
 
         with tempfile.TemporaryDirectory() as td:
             path = Path(td) / "sample.csv"
-            path.write_text("GEOID,value,new_field\n12095016700,3,not-approved\n")
+            path.write_text("GEOID,value,new_field\n36061017800,3,not-approved\n")
             config = {
                 "accepted_schemas": {"sample.csv": ["GEOID", "value"]},
                 "geoid": {"full_id_aliases": ["GEOID"]},
@@ -88,15 +88,15 @@ class CleanerContracts(unittest.TestCase):
                 "_encodings": {},
             }
             for content in [
-                "GEOID,value\n32801,3\n",
-                "GEOID,value\n12095016700,3\n12095016700,4\n",
+                "GEOID,value\n10029,3\n",
+                "GEOID,value\n36061017800,3\n36061017800,4\n",
             ]:
                 path.write_text(content)
                 with self.assertRaises(ValueError):
                     self.clean.read_checked(path, config)
 
     def test_encoding_is_detected_for_the_full_file_with_header_only_scan(self):
-        content = "GEOID,value,name\n12095016700,1,Peña\n".encode("cp1252")
+        content = "GEOID,value,name\n36061017800,1,Peña\n".encode("cp1252")
         data, encoding = self.clean.read_csv_bytes(content, headers_only=True)
         self.assertEqual(encoding, "cp1252")
         self.assertEqual(list(data.columns), ["GEOID", "value", "name"])

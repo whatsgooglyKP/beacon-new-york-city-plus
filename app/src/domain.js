@@ -26,22 +26,23 @@ export const displayName = (tract) =>
   tract.official_neighborhood ||
   tract.place_name ||
   `Unincorporated ${tract.county}`;
-export function candidates(tracts, distance = "sd", conservative = false) {
+/** SNAP-gap shortfall, actual minus expected. More negative = larger shortfall. */
+export function gapPp(tract) {
+  const gap = tract?.snap_gap?.gap_pp;
+  return Number.isFinite(gap) ? gap : 0;
+}
+/**
+ * Neighborhood shortlist: tracts the SNAP-gap model already labeled
+ * "likely under-enrolled" under its MOE / model-allowance quality rule.
+ * Ranked by shortfall (most negative first). This is a list of places to
+ * check, not proof of unmet need. The distance and conservative arguments
+ * are kept so existing callers do not break; they do not filter this list.
+ */
+export function candidates(tracts, _distance = "sd", _conservative = false) {
   return tracts
-    .filter(
-      (t) =>
-        t[`lila_${distance}_half_10`] === 1 &&
-        t.poverty_pct != null &&
-        (conservative ? t.poverty_lower90_pct : t.poverty_pct) >= Q75 &&
-        t.core_completeness === 1 &&
-        !t.small_denominator_proxy &&
-        t.group_quarters_flag !== 1,
-    )
+    .filter((t) => t.snap_gap?.label === "likely under-enrolled")
     .sort(
-      (a, b) =>
-        b.poverty_pct - a.poverty_pct ||
-        b.low_income_low_access_sd - a.low_income_low_access_sd ||
-        a.geoid.localeCompare(b.geoid),
+      (a, b) => gapPp(a) - gapPp(b) || a.geoid.localeCompare(b.geoid),
     );
 }
 export function orderCandidates(rows, order = []) {
@@ -49,8 +50,8 @@ export function orderCandidates(rows, order = []) {
   return [...rows].sort(
     (a, b) =>
       (rank.get(a.geoid) ?? 1e9) - (rank.get(b.geoid) ?? 1e9) ||
-      b.poverty_pct - a.poverty_pct ||
-      b.low_income_low_access_sd - a.low_income_low_access_sd,
+      gapPp(a) - gapPp(b) ||
+      a.geoid.localeCompare(b.geoid),
   );
 }
 export function reviewSummary(events, geoid) {

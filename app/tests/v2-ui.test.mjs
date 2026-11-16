@@ -179,12 +179,11 @@ test("v2 compiled workflow covers cited Q&A, hypothesis disagreement, note amend
   await pause(30);
   click("Save observation change");
   await until(() => !w.document.querySelector(".desk-observation"));
-  click("Driving distance");
-  await until(() => w.document.querySelectorAll(".tract-row").length === 4);
+  assert.equal(w.document.querySelectorAll(".tract-row").length, 15);
   w.document.querySelector(".tract-select").click();
   await until(() =>
-    new URL(w.location.href).searchParams.get("tract") === "36047034000" ||
-    w.document.body.textContent.includes("Coney Island"),
+    new URL(w.location.href).searchParams.get("tract") === "36081086100" ||
+    w.document.body.textContent.includes("East Flushing"),
   );
   click("Replace / review inferred need");
   await until(() =>
@@ -215,7 +214,7 @@ test("v2 compiled workflow covers cited Q&A, hypothesis disagreement, note amend
     stored.events.filter((e) => e.kind === "observation_deactivate").length,
     1,
   );
-  assert.equal(w.document.querySelectorAll(".tract-row").length, 3);
+  assert.equal(w.document.querySelectorAll(".tract-row").length, 15);
   click("Community flyer / message");
   await until(() => w.document.querySelector("iframe"));
   const html = w.document.querySelector("iframe").srcdoc;
