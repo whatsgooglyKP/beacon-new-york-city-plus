@@ -106,4 +106,29 @@ if (exists) {
     assert.ok(html.includes("SNAP-authorized"));
     assert.ok(html.includes("@page"));
   });
+
+  test("formatUnit omits stray % and pp when a value is missing", () => {
+    assert.equal(m.formatUnit(null, "%"), "Not available");
+    assert.equal(m.formatUnit(undefined, " pp"), "Not available");
+    assert.equal(m.formatUnit(29.9, "%"), "29.9%");
+    assert.equal(m.formatUnit(11.1, " pp"), "11.1 pp");
+  });
+  test("povertyFill colors every tract with an estimate, not only LILA tracts", () => {
+    assert.equal(m.povertyFill({ poverty_pct: null }), "#e2e9ed");
+    assert.equal(m.povertyFill({ poverty_pct: 14.2 }), "#FDCB9C");
+    assert.equal(m.povertyFill({ poverty_pct: 23.2 }), "#F79122");
+    assert.equal(m.povertyFill({ poverty_pct: 29.9 }), "#d67516");
+    assert.equal(m.povertyFill({ poverty_pct: 40 }), "#a14d0b");
+    // East Harlem is not LILA but has a poverty estimate
+    const eh = tracts.find((x) => x.geoid === "36061017800");
+    assert.equal(eh.lila_sd_half_10, 0);
+    assert.equal(m.povertyFill(eh), "#d67516");
+    const colored = tracts.filter((tr) => m.povertyFill(tr) !== "#e2e9ed").length;
+    const missing = tracts.filter((tr) => tr.poverty_pct == null).length;
+    assert.equal(colored, 2239);
+    assert.equal(missing, 88);
+    assert.equal(m.povertyFill({ poverty_pct: 40, poverty_lower90_pct: 10 }, true), "#FDCB9C");
+    assert.equal(m.povertyFill({ poverty_pct: 40, poverty_lower90_pct: 26 }, true), "#d67516");
+    assert.equal(m.povertyFill({ poverty_pct: 40, poverty_lower90_pct: null }, true), "#e2e9ed");
+  });
 }

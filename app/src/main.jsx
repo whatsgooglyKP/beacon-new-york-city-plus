@@ -41,6 +41,8 @@ import {
   STORAGE_KEY,
   PROBLEM,
   format,
+  formatUnit,
+  povertyFill,
   month,
   displayName,
   candidates,
@@ -170,7 +172,7 @@ function TractMap({
         layer.bindTooltip(
           () => {
             const t = byId.get(id);
-            return `${escapeHTML(displayName(t))} · tract ${escapeHTML(t.tract_number)}<br>Poverty: ${format(t.poverty_pct)}%`;
+            return `${escapeHTML(displayName(t))} · tract ${escapeHTML(t.tract_number)}<br>Poverty: ${formatUnit(t?.poverty_pct, "%")}`;
           },
           { sticky: true, direction: "top" },
         );
@@ -189,25 +191,14 @@ function TractMap({
   useEffect(() => {
     for (const [id, layer] of layers.current) {
       const t = byId.get(id),
-        eligible = t && t[`lila_${distance}_half_10`] === 1,
-        robust = !conservative || t?.poverty_lower90_pct >= Q75;
-      let color = "#e2e9ed";
-      if (eligible && robust && t.poverty_pct != null) {
-        color =
-          t.poverty_pct >= 35
-            ? "#a14d0b"
-            : t.poverty_pct >= 25
-              ? "#d67516"
-              : t.poverty_pct >= Q75
-                ? "#F79122"
-                : "#FDCB9C";
-      }
+        color = povertyFill(t, conservative),
+        hasPoverty = color !== "#e2e9ed";
       layer.setStyle({
         fillColor: color,
         fillOpacity:
           id === selected?.geoid?.toString()
             ? 1
-            : eligible && robust
+            : hasPoverty
               ? 0.85
               : 0.55,
         color: id === selected?.geoid ? "#1E343F" : "#afc0ca",
@@ -269,7 +260,7 @@ function TractMap({
           <i style={{ background: "#a14d0b" }} />
         </section>
         <footer>
-          <span>Not LILA / filtered</span>
+          <span>No estimate / lower</span>
           <span>Higher poverty</span>
         </footer>
       </div>
@@ -773,8 +764,14 @@ function App() {
                           </span>
                         </span>
                         <span className="row-value">
-                          {format(t.poverty_pct)}
-                          <small>% poverty</small>
+                          {t.poverty_pct == null ? (
+                            <small>Not available</small>
+                          ) : (
+                            <>
+                              {format(t.poverty_pct)}
+                              <small>% poverty</small>
+                            </>
+                          )}
                         </span>
                       </button>
                       <div className="row-reorder">
@@ -840,8 +837,7 @@ function App() {
               />
               <div className="map-foot">
                 <span>
-                  <span className="legend-pip" /> Color = poverty among LILA
-                  tracts
+                  <span className="legend-pip" /> Color = poverty estimate
                 </span>
                 <button onClick={() => setModal("method")}>
                   How this is calculated <ArrowUpRight size={13} />
@@ -971,13 +967,25 @@ function App() {
                         PEOPLE BELOW THE POVERTY LINE <Info size={12} />
                       </div>
                       <div className="poverty-number">
-                        {format(selected.poverty_pct)}
-                        <span>%</span>
-                        <small>±{format(selected.poverty_moe_pp)} pp</small>
+                        {selected.poverty_pct == null ? (
+                          "Not available"
+                        ) : (
+                          <>
+                            {format(selected.poverty_pct)}
+                            <span>%</span>
+                            <small>
+                              ±{format(selected.poverty_moe_pp)} pp
+                            </small>
+                          </>
+                        )}
                       </div>
                       <div className="range-labels">
-                        <span>{format(selected.poverty_lower90_pct)}%</span>
-                        <span>{format(selected.poverty_upper90_pct)}%</span>
+                        <span>
+                          {formatUnit(selected.poverty_lower90_pct, "%")}
+                        </span>
+                        <span>
+                          {formatUnit(selected.poverty_upper90_pct, "%")}
+                        </span>
                       </div>
                       <div className="range-bar">
                         <div
@@ -1078,8 +1086,12 @@ function App() {
                     <div className="context-line">
                       <span>Households receiving SNAP</span>
                       <b>
-                        {format(selected.snap_pct)}%{" "}
-                        <small>±{format(selected.snap_moe_pp)} pp</small>
+                        {formatUnit(selected.snap_pct, "%")}{" "}
+                        <small>
+                          {selected.snap_moe_pp == null
+                            ? ""
+                            : `±${format(selected.snap_moe_pp)} pp`}
+                        </small>
                       </b>
                     </div>
                     <SnapGapCard gap={selected.snap_gap} tract={selected} />
@@ -1529,9 +1541,10 @@ function App() {
             and map. They do not add or remove tracts from this shortlist.
           </p>
           <p>
-            The map colors the poverty estimate only where the selected LILA
-            flag and uncertainty lens apply. Manual reordering changes the
-            planning queue, never the underlying evidence.
+            The map colors every tract that has a poverty estimate, using the
+            same breaks as the legend. Conservative mode colors by the poverty
+            lower 90% bound. Manual reordering changes the planning queue,
+            never the underlying evidence.
           </p>
           <div className="notice">
             Changing straight-line to driving changes the distance definition.

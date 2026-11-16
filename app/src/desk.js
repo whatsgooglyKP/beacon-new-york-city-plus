@@ -3,6 +3,7 @@ import {
   candidates,
   displayName,
   format,
+  formatUnit,
   escapeHTML,
   month,
 } from "./domain.js";
@@ -104,10 +105,10 @@ export function answerDesk(
     const gap = target.snap_gap || {};
     const snapBit =
       Number.isFinite(gap.actual_pct) && Number.isFinite(gap.expected_pct)
-        ? `SNAP share ${format(gap.actual_pct)}% vs expected ${format(gap.expected_pct)}% (gap ${format(gap.gap_pp)} pp)`
-        : `SNAP participation ${format(target.snap_pct)}% ±${format(target.snap_moe_pp)} pp`;
+        ? `SNAP share ${formatUnit(gap.actual_pct, "%")} vs expected ${formatUnit(gap.expected_pct, "%")} (gap ${formatUnit(gap.gap_pp, " pp")})`
+        : `SNAP participation ${formatUnit(target.snap_pct, "%")} ±${formatUnit(target.snap_moe_pp, " pp")}`;
     return result(
-      `${displayName(target)} · tract ${target.tract_number} · GEOID ${target.geoid}: ${eligible ? "included" : "not included"} in the SNAP-gap shortlist (places to check, not proof). Poverty ${format(target.poverty_pct)}% ±${format(target.poverty_moe_pp)} percentage points (90% MOE). Straight-line LILA ${target.lila_sd_half_10 === 1 ? "flagged" : "not flagged"}; driving LILA ${target.lila_dd_half_10 === 1 ? "flagged" : "not flagged"}. ${snapBit}. Evidence confidence: ${target.evidence_confidence}; mapping confidence: ${target.mapping_confidence}. Source estimates stay unchanged by organizer reviews.`,
+      `${displayName(target)} · tract ${target.tract_number} · GEOID ${target.geoid}: ${eligible ? "included" : "not included"} in the SNAP-gap shortlist (places to check, not proof). Poverty ${formatUnit(target.poverty_pct, "%")} ±${formatUnit(target.poverty_moe_pp, " percentage points")} (90% MOE). Straight-line LILA ${target.lila_sd_half_10 === 1 ? "flagged" : "not flagged"}; driving LILA ${target.lila_dd_half_10 === 1 ? "flagged" : "not flagged"}. ${snapBit}. Evidence confidence: ${target.evidence_confidence}; mapping confidence: ${target.mapping_confidence}. Source estimates stay unchanged by organizer reviews.`,
     );
   }
   return result(
