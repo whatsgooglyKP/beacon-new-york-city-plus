@@ -1,0 +1,8 @@
+title = "gitleaks config for beacon-new-york-city-plus"
+
+[extend]
+useDefault = true
+
+[[allowlists]]
+description = "USDA/Census schema column identifiers in pipeline_config.json (false positives for generic-api-key)"
+paths = ['''^pipeline_config\.json$''']
