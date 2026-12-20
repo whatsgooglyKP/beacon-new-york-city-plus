@@ -17,7 +17,7 @@ jobs:
         with:
           python-version: ${{ matrix.python-version }}
       - name: Install dependencies
-        run: python -m pip install --upgrade pip -r requirements.txt
+        run: python -m pip install --upgrade pip -r requirements.txt scikit-learn
       - name: Run offline cleaner and SNAP gap contract tests
         run: python -m unittest tests/test_clean.py tests/test_snap_gap.py -v
 
